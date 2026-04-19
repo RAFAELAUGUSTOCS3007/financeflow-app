@@ -1,0 +1,2049 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<title>FinanceFlow — Prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root,[data-theme="dark"]{
+  --bg:#0F0F12;
+  --surface:#17171D;
+  --surface2:#1E1E26;
+  --card:#1A1A22;
+  --card2:#20202A;
+  --neon:#AAFF00;
+  --neon-dim:rgba(170,255,0,0.10);
+  --neon-glow:rgba(170,255,0,0.25);
+  --neon-ink:#0F0F12;
+  --text:#F2F2FF;
+  --text2:#C8C8E0;
+  --muted:#7A7A96;
+  --muted2:#4A4A62;
+  --green:#00E5A0;
+  --red:#FF6060;
+  --purple:#C084FC;
+  --amber:#FFBB45;
+  --border:#252530;
+  --border2:#303040;
+  --tab-icon:#9090B8;
+  --tab-lbl:#7070A0;
+  --status-ico:#F2F2FF;
+  --notch:#000;
+  --home-ind:rgba(255,255,255,.35);
+  --hdr-grad:linear-gradient(160deg,#1A2A10 0%,#0F1A18 40%,#0F0F12 100%);
+  --hdr-grad2:linear-gradient(160deg,#1A2A10 0%,#0F1A18 50%,#0F0F12 100%);
+  --hdr-border:rgba(170,255,0,0.08);
+  --page-bg:#08080C;
+  --page-g1:rgba(170,255,0,0.05);
+  --page-g2:rgba(192,132,252,0.035);
+  --tab-bar-bg:linear-gradient(180deg,rgba(15,15,18,0) 0%,rgba(22,22,30,0.97) 30%,#16161E 100%);
+  --shadow-fab:0 4px 20px rgba(170,255,0,0.25);
+  --mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#FAFAF7;
+  --surface:#FFFFFF;
+  --surface2:#F2F2EE;
+  --card:#FFFFFF;
+  --card2:#F5F5F0;
+  --neon:#7ACC00;
+  --neon-dim:rgba(122,204,0,0.12);
+  --neon-glow:rgba(122,204,0,0.35);
+  --neon-ink:#FFFFFF;
+  --text:#0F0F12;
+  --text2:#40404A;
+  --muted:#7A7A86;
+  --muted2:#B8B8C0;
+  --green:#00A872;
+  --red:#E04040;
+  --purple:#8B5CF6;
+  --amber:#D97706;
+  --border:#E8E8E0;
+  --border2:#D8D8D0;
+  --tab-icon:#8A8A96;
+  --tab-lbl:#6A6A76;
+  --status-ico:#0F0F12;
+  --notch:#0F0F12;
+  --home-ind:rgba(0,0,0,.35);
+  --hdr-grad:linear-gradient(160deg,#E8F5D0 0%,#F0F5E5 40%,#FAFAF7 100%);
+  --hdr-grad2:linear-gradient(160deg,#E8F5D0 0%,#F0F5E5 50%,#FAFAF7 100%);
+  --hdr-border:rgba(122,204,0,0.18);
+  --page-bg:#EEEEE8;
+  --page-g1:rgba(122,204,0,0.08);
+  --page-g2:rgba(139,92,246,0.05);
+  --tab-bar-bg:linear-gradient(180deg,rgba(250,250,247,0) 0%,rgba(255,255,255,0.97) 30%,#FFFFFF 100%);
+  --shadow-fab:0 4px 20px rgba(122,204,0,0.35);
+}
+html,body{
+  background:
+    radial-gradient(circle at 20% 0%, var(--page-g1), transparent 45%),
+    radial-gradient(circle at 80% 100%, var(--page-g2), transparent 45%),
+    var(--page-bg);
+  min-height:100vh;color:var(--text);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;padding:24px 12px 40px;
+  transition:background .3s,color .3s;
+}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+
+.wrapper{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0}
+.nav-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:700px}
+.nav-tab{padding:7px 16px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid var(--border2);color:var(--muted);background:var(--surface);transition:all .2s;letter-spacing:.5px;text-transform:uppercase;font-weight:500}
+.nav-tab.active{background:var(--neon);color:var(--neon-ink);border-color:var(--neon);font-weight:700}
+.nav-tab:hover:not(.active){border-color:var(--neon-glow);color:var(--text2)}
+
+.phone{width:375px;min-height:812px;background:var(--bg);border-radius:44px;border:1.5px solid var(--border);overflow:hidden;position:relative;margin:0 auto;transition:background .3s,border-color .3s}
+
+/* ── STATUS BAR + HOME INDICATOR (A) ── */
+.ios-status{position:absolute;top:0;left:0;right:0;height:44px;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:14px 28px 0;pointer-events:none;color:var(--text)}
+.ios-time{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.ios-icons{display:flex;gap:5px;align-items:center}
+.ios-icons svg{display:block}
+.ios-notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:var(--notch);z-index:99}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:var(--home-ind);z-index:101;pointer-events:none}
+
+.screen{display:none;flex-direction:column;min-height:812px;position:relative}
+.screen.active{display:flex;animation:slideIn .32s cubic-bezier(.4,0,.2,1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:98px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── Pull-to-refresh (P) ── */
+.ptr{position:absolute;top:44px;left:0;right:0;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:height .25s;z-index:5;pointer-events:none}
+.ptr.show{height:44px}
+.ptr-spin{width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--neon);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ptr-text{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--neon);margin-left:8px;font-weight:700}
+
+/* ── HEADER ── */
+.grad-header{padding:60px 20px 22px;background:var(--hdr-grad);border-bottom:1px solid var(--hdr-border)}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.wordmark{font-size:22px;font-weight:900;color:var(--text);letter-spacing:-1px;text-transform:uppercase}
+.wordmark span{color:var(--neon)}
+.avatar{width:40px;height:40px;border-radius:9px;background:var(--neon);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.avatar:hover{transform:scale(.95)}
+.avatar-l{font-size:17px;font-weight:900;color:var(--neon-ink)}
+
+.bal-lbl{font-size:9px;font-weight:700;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.eye-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:0}
+.bal-num{font-family:var(--mono);font-size:48px;font-weight:900;color:var(--text);letter-spacing:-2.5px;line-height:1;margin-bottom:10px}
+.bal-cents{font-family:var(--mono);font-size:26px;font-weight:400;color:var(--muted)}
+.bal-hid{font-size:34px;font-weight:900;color:var(--muted2);letter-spacing:10px;margin-bottom:10px;display:none}
+.status-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.sdot{width:6px;height:6px;border-radius:50%}
+
+.month-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-top:18px}
+.month-strip::-webkit-scrollbar{display:none}
+.mpill{padding:6px 14px;border-radius:7px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer;border:1px solid var(--border2);color:var(--muted);letter-spacing:.8px;text-transform:uppercase;transition:all .2s}
+.mpill.active{background:var(--neon);color:var(--neon-ink);border-color:var(--neon)}
+.mpill:hover:not(.active){border-color:var(--neon-glow);color:var(--text2)}
+
+/* ── GENERIC ── */
+.sec{padding:20px 20px 0}
+.sec-lbl{font-size:9px;font-weight:700;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.sec-lbl-link{color:var(--neon);font-size:9px;cursor:pointer;letter-spacing:1.5px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scard{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:14px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.scard:hover{border-color:var(--neon-glow);transform:translateY(-1px)}
+.sc-tag{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.sc-val{font-family:var(--mono);font-size:18px;font-weight:900;color:var(--text);letter-spacing:-.5px}
+.sc-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.sc-line{position:absolute;bottom:0;left:0;right:0;height:3px}
+.sc-shine{position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 11px 0 60px;opacity:.06}
+
+.block{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:16px;margin:0 20px 12px}
+.b-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.b-ttl{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+.b-link{font-size:9px;font-weight:700;color:var(--neon);cursor:pointer;letter-spacing:1px;text-transform:uppercase}
+.b-big{font-family:var(--mono);font-size:32px;font-weight:900;letter-spacing:-1.5px}
+
+.bar-bg{background:var(--border2);border-radius:3px;height:5px;overflow:hidden}
+.bar-f{height:5px;border-radius:3px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.bar-lbl{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--muted);font-weight:500}
+.bar-lbl b{font-family:var(--mono);color:var(--text2)}
+
+.score-badge{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border-radius:5px;margin-bottom:10px;display:inline-block}
+.score-row{display:flex;align-items:center;gap:14px;cursor:pointer}
+.score-ring{position:relative;width:70px;height:70px;flex-shrink:0}
+.score-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:20px;font-weight:900}
+.score-tip{font-size:11px;color:var(--text2);line-height:1.65;flex:1}
+
+.tx-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);transition:background .15s}
+.tx-item:last-child{border-bottom:none}
+.tx-item:hover{background:var(--card2)}
+.tx-dot-wrap{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tx-dot{width:9px;height:9px;border-radius:50%}
+.tx-cat{font-size:9px;color:var(--muted);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px}
+.tx-name{font-size:13px;color:var(--text);font-weight:600}
+.tx-tag{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-top:3px;display:inline-block}
+.tx-amt{font-family:var(--mono);font-size:14px;font-weight:900;margin-left:auto}
+
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.qa{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:13px 4px;text-align:center;cursor:pointer;transition:all .2s}
+.qa:hover{border-color:var(--neon-glow);background:var(--neon-dim);transform:translateY(-1px)}
+.qa-ico{font-size:22px;display:block;margin-bottom:5px;line-height:1}
+.qa-lbl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+
+/* ── INSIGHTS (H) ── */
+.insights-stack{padding:0 20px}
+.insight{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:14px;margin-bottom:10px;border-left:3px solid var(--neon);animation:slideIn .4s both;position:relative;overflow:hidden}
+.insight.dismiss{animation:dismissR .3s forwards}
+@keyframes dismissR{to{opacity:0;transform:translateX(40px);max-height:0;margin:0;padding:0 14px;border-width:0}}
+.ins-row{display:flex;gap:12px;align-items:flex-start}
+.ins-emo{font-size:18px;flex-shrink:0;line-height:22px}
+.ins-body{flex:1;min-width:0}
+.ins-ttl{font-size:11px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.ins-msg{font-size:12px;line-height:1.5;color:var(--text2)}
+.ins-msg b{color:var(--text);font-weight:900}
+.ins-dismiss{color:var(--muted2);font-size:18px;line-height:1;padding:0 2px;flex-shrink:0}
+.ins-action{margin-top:10px;padding:5px 10px;border-radius:6px;border:1px solid;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .15s}
+
+/* ── Projection (H) ── */
+.proj-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-top:10px;padding-top:12px;border-top:1px solid var(--border)}
+.proj-stat{text-align:center;padding:0 4px;position:relative}
+.proj-stat + .proj-stat::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:1px;background:var(--border)}
+.proj-stat-lbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.proj-stat-val{font-family:var(--mono);font-size:13px;font-weight:900;color:var(--neon);margin-top:4px;letter-spacing:-.4px}
+
+/* ── Screen header ── */
+.scr-hdr{padding:60px 20px 18px;background:var(--hdr-grad2);border-bottom:1px solid var(--hdr-border)}
+.scr-ttl{font-size:28px;font-weight:900;color:var(--text);letter-spacing:-1.5px;text-transform:uppercase}
+.scr-sub{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-end}
+.neon-btn{padding:9px 14px;border-radius:8px;border:1.5px solid var(--neon);background:transparent;color:var(--neon);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.neon-btn:hover{background:var(--neon);color:var(--neon-ink)}
+
+/* ── Search bar (I) ── */
+.search-box{margin:14px 20px 0;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--neon-glow)}
+.search-box svg{width:14px;height:14px;fill:var(--muted);flex-shrink:0}
+.search-box input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:12px;font-family:var(--sans);font-weight:500}
+.search-box input::placeholder{color:var(--muted)}
+
+.filter-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:14px 20px 0}
+.filter-bar::-webkit-scrollbar{display:none}
+.fchip{padding:6px 12px;border-radius:7px;font-size:9px;font-weight:700;white-space:nowrap;cursor:pointer;border:1px solid var(--border2);color:var(--muted);letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.fchip.active{background:var(--neon);color:var(--neon-ink);border-color:var(--neon)}
+.fchip:hover:not(.active){border-color:var(--neon-glow);color:var(--text2)}
+
+.stats-bar{display:flex;padding:12px 20px;border-bottom:1px solid var(--border)}
+.ss{flex:1;text-align:center}
+.ss-lbl{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ss-val{font-family:var(--mono);font-size:13px;font-weight:900}
+.ss-div{width:1px;background:var(--border)}
+
+/* Day groups (I) */
+.day-hdr{padding:14px 20px 6px;display:flex;justify-content:space-between;align-items:baseline}
+.day-ttl{font-size:10px;font-weight:900;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
+.day-total{font-family:var(--mono);font-size:11px;color:var(--red);font-weight:900}
+
+.lst{background:var(--card);border:1px solid var(--border2);border-radius:11px;margin:0 20px;overflow:hidden}
+
+/* Swipe item (I) */
+.swipe{position:relative;overflow:hidden}
+.swipe-del{position:absolute;right:0;top:0;bottom:0;width:80px;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.swipe-content{transition:transform .25s;background:var(--card);position:relative;z-index:2}
+.swipe.open .swipe-content{transform:translateX(-80px)}
+
+/* Fixed tabs (J) */
+.tabs-sub{display:flex;margin:14px 20px 0;background:var(--card2);border:1px solid var(--border2);border-radius:9px;padding:3px}
+.tsub{flex:1;padding:8px;text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:6px;transition:all .2s}
+.tsub.active{background:var(--neon);color:var(--neon-ink)}
+
+.fi-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.fi-row:last-child{border-bottom:none}
+.fi-row:hover{background:var(--card2)}
+.fi-chk{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .25s;font-size:13px;font-weight:900;color:transparent}
+.fi-chk.done{background:var(--neon);border-color:var(--neon);color:var(--neon-ink)}
+.fi-nm{font-size:13px;color:var(--text);flex:1;font-weight:600}
+.fi-nm.done{color:var(--muted2);text-decoration:line-through;font-weight:400}
+.fi-date{font-size:10px;color:var(--muted);margin-top:2px}
+.fi-due{font-size:10px;color:var(--amber);margin-top:2px;font-weight:700}
+.fi-amt{font-family:var(--mono);font-size:14px;font-weight:900}
+
+.inc-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border)}
+.inc-row:last-child{border-bottom:none}
+.rank{width:24px;height:24px;border-radius:7px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:900;color:var(--muted);flex-shrink:0;border:1px solid var(--border2)}
+.rank.top{background:var(--neon);color:var(--neon-ink);border-color:var(--neon)}
+.inc-bar-bg{height:4px;background:var(--border2);border-radius:2px;margin:5px 0 3px;overflow:hidden}
+.inc-bar{height:4px;border-radius:2px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.inc-nm{font-size:13px;color:var(--text);font-weight:700}
+.inc-pct{font-size:10px;color:var(--muted);font-weight:500;font-family:var(--mono)}
+.inc-val{font-family:var(--mono);font-size:14px;font-weight:900;margin-left:auto;white-space:nowrap}
+
+/* Donut (K, L) */
+.donut-wrap{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.donut-ct{position:relative;width:120px;height:120px;flex-shrink:0}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-lbl{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+.donut-val{font-family:var(--mono);font-size:13px;font-weight:900;color:var(--text);margin-top:2px}
+.legend{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lg-item{display:flex;align-items:center;gap:7px;min-width:0}
+.lg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.lg-nm{font-size:11px;color:var(--text2);font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-val{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:700}
+
+.goal-blk{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:18px;margin:14px 20px 0}
+.goal-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.goal-ico{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.goal-ttl{font-size:13px;font-weight:900;color:var(--text);letter-spacing:-.2px;text-transform:uppercase}
+.goal-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.goal-cta{margin-left:auto;padding:7px 12px;border-radius:8px;border:1.5px solid;background:transparent;font-size:9px;font-weight:900;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.goal-nums{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.gn-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.gn-big{font-family:var(--mono);font-size:26px;font-weight:900;letter-spacing:-.8px}
+.gn-sm{font-family:var(--mono);font-size:15px;font-weight:700}
+.ms-row{display:flex;gap:6px;margin-top:8px}
+.ms{font-size:9px;font-weight:900;letter-spacing:.5px;padding:3px 7px;border-radius:4px;border:1.5px solid;text-transform:uppercase}
+.goal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.goal-pct{font-size:11px;font-weight:900;letter-spacing:.5px}
+.goal-badge{font-size:10px;font-weight:700;padding:4px 9px;border-radius:6px}
+
+/* Rings (L) */
+.ring-wrap{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.big-ring{position:relative;width:90px;height:90px;flex-shrink:0}
+.big-ring-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:20px;font-weight:900}
+
+/* Milestones timeline (L) */
+.mstone{display:flex;gap:10px;padding:10px 0;border-left:2px solid var(--border);margin-left:10px;padding-left:14px;position:relative}
+.mstone::before{content:'';position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--border)}
+.mstone.done::before{background:var(--neon);border-color:var(--neon)}
+.mstone-body{flex:1}
+.mstone-ttl{font-size:12px;font-weight:900;color:var(--text);letter-spacing:-.1px}
+.mstone-ttl.faded{color:var(--muted)}
+.mstone-dt{font-size:10px;color:var(--muted);margin-top:2px}
+.mstone-val{font-family:var(--mono);font-size:12px;font-weight:900;color:var(--neon)}
+
+.cta-full{width:calc(100% - 40px);margin:14px 20px 0;padding:16px;background:var(--neon);border:none;border-radius:10px;font-size:13px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--neon-ink);cursor:pointer;transition:opacity .15s;display:block}
+.cta-full:hover{opacity:.88}
+
+.summ-blk{background:var(--card);border:1px solid var(--border2);border-radius:11px;margin:12px 20px 0;padding:16px}
+.summ-ttl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.summ-row{display:flex;align-items:center}
+.si{flex:1;text-align:center}
+.si-lbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.si-val{font-family:var(--mono);font-size:15px;font-weight:900;letter-spacing:-.5px}
+.si-div{width:1px;height:40px;background:var(--border)}
+
+/* ── TAB BAR ── */
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:90px;background:var(--tab-bar-bg);border-top:1px solid var(--hdr-border);display:flex;align-items:flex-start;justify-content:space-around;padding:12px 2px 0;z-index:20;backdrop-filter:blur(2px)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0;border-radius:8px;transition:all .15s}
+.tab:hover{background:var(--neon-dim)}
+.tab:active{transform:scale(.94)}
+.tab-ico-wrap{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.tab-ico-wrap svg{width:20px;height:20px;fill:var(--tab-icon);transition:fill .2s}
+.tab.active .tab-ico-wrap svg{fill:var(--neon)}
+.tab-lbl{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--tab-lbl);transition:color .2s}
+.tab.active .tab-lbl{color:var(--neon)}
+.tab-dot{width:4px;height:4px;border-radius:50%;background:var(--neon);margin:2px auto 0;opacity:0}
+.tab.active .tab-dot{opacity:1}
+
+/* FAB */
+.fab{position:absolute;bottom:96px;right:20px;width:52px;height:52px;border-radius:11px;background:var(--neon);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;transition:transform .15s;box-shadow:var(--shadow-fab)}
+.fab:hover{transform:scale(.93)}
+.fab:active{transform:scale(.88)}
+.fab-plus{color:var(--neon-ink);font-size:28px;font-weight:900;line-height:1}
+
+/* ── MODALS ── */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-height:85%;background:var(--bg);border-radius:24px 24px 0 0;border:1px solid var(--border2);border-bottom:none;overflow-y:auto;scrollbar-width:none;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
+.modal::-webkit-scrollbar{display:none}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal-grip{width:38px;height:4px;background:var(--border2);border-radius:2px;margin:10px auto}
+.modal-hdr{padding:8px 20px 18px;display:flex;justify-content:space-between;align-items:center}
+.modal-ttl{font-size:20px;font-weight:900;letter-spacing:-.8px;text-transform:uppercase}
+.modal-close{font-size:22px;color:var(--muted);cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:14px}
+.modal-close:hover{background:var(--card)}
+
+/* Score modal (D) */
+.score-hero{display:flex;flex-direction:column;align-items:center;padding:20px 20px 10px}
+.score-big-ring{position:relative;width:180px;height:180px;margin-bottom:16px}
+.score-big-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-big-num{font-family:var(--mono);font-size:56px;font-weight:900;letter-spacing:-3px;line-height:1}
+.score-big-of{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-top:4px}
+.score-label-hero{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:900;padding:5px 12px;border-radius:6px;margin-bottom:8px}
+.score-dim{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.score-dim-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px}
+.score-dim-body{flex:1;min-width:0}
+.score-dim-ttl{font-size:12px;font-weight:900;color:var(--text);letter-spacing:.3px;text-transform:uppercase;margin-bottom:4px}
+.score-dim-desc{font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.4}
+.score-dim-val{font-family:var(--mono);font-size:14px;font-weight:900;flex-shrink:0}
+
+/* Budget envelope (E) */
+.env-card{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:14px;margin:0 20px 10px;cursor:pointer;transition:all .2s}
+.env-card:hover{border-color:var(--neon-glow)}
+.env-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.env-ttl{font-size:13px;font-weight:900;letter-spacing:-.1px}
+.env-cat{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-top:2px}
+.env-pct{font-family:var(--mono);font-size:18px;font-weight:900;letter-spacing:-.5px}
+.env-amounts{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;margin-top:6px}
+.env-warn{margin-top:6px;padding:4px 8px;border-radius:5px;font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:900;display:inline-block}
+
+/* Settings (F) */
+.set-sec{padding:0 20px;margin-top:22px}
+.set-sec-lbl{font-size:9px;font-weight:700;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;padding:0 4px}
+.set-group{background:var(--card);border:1px solid var(--border2);border-radius:11px;overflow:hidden}
+.set-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.set-row:last-child{border-bottom:none}
+.set-row:hover{background:var(--card2)}
+.set-ico{width:30px;height:30px;border-radius:8px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.set-body{flex:1;min-width:0}
+.set-ttl{font-size:13px;font-weight:600;color:var(--text)}
+.set-desc{font-size:10px;color:var(--muted);margin-top:2px}
+.set-val{font-size:11px;color:var(--muted);margin-right:4px;font-weight:500}
+.set-chev{color:var(--muted);font-size:14px}
+.theme-swatches{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:14px 16px}
+.swatch{border:2px solid var(--border2);border-radius:10px;padding:10px;cursor:pointer;text-align:center;transition:all .2s}
+.swatch.active{border-color:var(--neon)}
+.swatch-prev{height:40px;border-radius:7px;margin-bottom:8px;border:1px solid var(--border2)}
+.swatch-lbl{font-size:9px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.toggle{width:38px;height:22px;border-radius:11px;background:var(--border2);position:relative;cursor:pointer;transition:background .2s}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:9px;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on{background:var(--neon)}
+.toggle.on::after{transform:translateX(16px)}
+
+/* Export (G) */
+.exp-period{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px;margin-top:10px}
+.exp-period-opt{background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;cursor:pointer;text-align:center;transition:all .2s}
+.exp-period-opt.active{border-color:var(--neon);background:var(--neon-dim)}
+.exp-period-ttl{font-size:11px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}
+.exp-period-desc{font-size:10px;color:var(--muted)}
+.exp-format{display:flex;gap:8px;padding:0 20px;margin-top:10px}
+.exp-fmt{flex:1;background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:16px 12px;cursor:pointer;text-align:center;transition:all .2s}
+.exp-fmt.active{border-color:var(--neon);background:var(--neon-dim)}
+.exp-fmt-badge{font-size:18px;font-weight:900;letter-spacing:1px;font-family:var(--mono);color:var(--neon);margin-bottom:4px}
+.exp-fmt-desc{font-size:10px;color:var(--muted);letter-spacing:.5px}
+.exp-preview{background:var(--card);border:1px solid var(--border2);border-radius:10px;margin:12px 20px;padding:14px;font-family:var(--mono);font-size:10px;color:var(--text2);line-height:1.7}
+.exp-pv-head{color:var(--neon);font-weight:900;margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;font-size:9px}
+
+/* ── ONBOARDING (N) ── */
+.onb-screen{position:absolute;inset:0;background:var(--bg);z-index:150;display:none;flex-direction:column}
+.onb-screen.active{display:flex;animation:fadeIn .3s}
+.onb-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 30px 20px;text-align:center;background:var(--hdr-grad)}
+.onb-art{width:130px;height:130px;border-radius:30px;background:var(--card);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin-bottom:30px;position:relative;overflow:hidden}
+.onb-art::after{content:'';position:absolute;inset:-30%;background:radial-gradient(circle,var(--neon-glow),transparent 60%);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.2);opacity:.6}}
+.onb-art svg{width:70px;height:70px;position:relative;z-index:2}
+.onb-ttl{font-size:26px;font-weight:900;letter-spacing:-1px;margin-bottom:12px;line-height:1.1}
+.onb-ttl span{color:var(--neon)}
+.onb-desc{font-size:13px;color:var(--text2);line-height:1.6;max-width:280px}
+.onb-foot{padding:20px 30px 40px;display:flex;flex-direction:column;gap:16px}
+.onb-dots{display:flex;gap:6px;justify-content:center}
+.onb-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:all .2s}
+.onb-dot.active{background:var(--neon);width:20px;border-radius:3px}
+.onb-actions{display:flex;gap:8px;align-items:center}
+.onb-skip{flex:1;padding:14px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
+.onb-next{flex:2;padding:16px;background:var(--neon);color:var(--neon-ink);border-radius:10px;font-size:12px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:opacity .15s}
+.onb-next:hover{opacity:.88}
+
+/* ── Focus Mode (Q) ── */
+.focus-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 30px 40px;text-align:center}
+.focus-sub{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.focus-bal{font-family:var(--mono);font-size:64px;font-weight:900;letter-spacing:-3px;line-height:1;margin-bottom:8px;color:var(--neon)}
+.focus-cents{font-family:var(--mono);font-size:32px;font-weight:400;color:var(--text2)}
+.focus-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(0,229,160,0.12);color:var(--green);margin-bottom:32px}
+.focus-next{width:100%;max-width:280px;background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:14px;display:flex;align-items:center;gap:10px}
+.focus-next-ico{width:36px;height:36px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.focus-next-body{flex:1;text-align:left}
+.focus-next-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+.focus-next-nm{font-size:12px;font-weight:700}
+.focus-next-v{font-family:var(--mono);font-size:13px;font-weight:900;color:var(--amber)}
+.focus-exit{position:absolute;top:60px;right:24px;z-index:5;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;cursor:pointer;padding:8px}
+.focus-exit:hover{color:var(--text2)}
+.focus-bg{position:absolute;inset:0;background:
+  radial-gradient(circle at 50% 40%, var(--neon-glow), transparent 60%),
+  var(--bg);
+  z-index:0}
+
+/* ── EMPTY STATES (M) ── */
+.empty{padding:40px 20px;text-align:center}
+.empty-ico{width:70px;height:70px;border-radius:18px;background:var(--card);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
+.empty-ttl{font-size:15px;font-weight:900;margin-bottom:6px;letter-spacing:-.2px}
+.empty-desc{font-size:12px;color:var(--muted);line-height:1.5;max-width:240px;margin:0 auto 16px}
+.empty-cta{display:inline-block;padding:10px 18px;border:1.5px solid var(--neon);color:var(--neon);border-radius:8px;font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
+.empty-cta:hover{background:var(--neon);color:var(--neon-ink)}
+
+/* helper */
+.hideable[data-hidden="1"]{filter:blur(6px);user-select:none}
+
+/* ══════ ICON SYSTEM (A) ══════ */
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-.125em;flex-shrink:0}
+.ico-14{width:14px;height:14px}
+.ico-16{width:16px;height:16px}
+.ico-18{width:18px;height:18px}
+.ico-20{width:20px;height:20px}
+.ico-22{width:22px;height:22px}
+.ico-24{width:24px;height:24px}
+.ico-28{width:28px;height:28px}
+.ico-36{width:36px;height:36px}
+.ico-70{width:70px;height:70px}
+
+/* ══════ BRAND LOGO + PATTERN (B, D) ══════ */
+.brand-mark{display:inline-flex;align-items:center;gap:9px}
+.brand-mark svg{width:28px;height:28px;color:var(--neon)}
+.brand-wm{font-size:20px;font-weight:900;color:var(--text);letter-spacing:-.8px;text-transform:uppercase;font-family:var(--sans)}
+.brand-wm span{color:var(--neon)}
+
+/* Pattern overlay (D) — subtle grid/lines overlay on key surfaces */
+.pat-grid::before{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0;
+  background-image:
+    linear-gradient(var(--pat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pat-line) 1px, transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(ellipse at 70% 30%, #000 0%, transparent 65%);
+  -webkit-mask-image:radial-gradient(ellipse at 70% 30%, #000 0%, transparent 65%);
+}
+.pat-dot::before{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.6;z-index:0;
+  background-image:radial-gradient(var(--pat-dot) 1px, transparent 1.5px);
+  background-size:18px 18px;
+  mask-image:linear-gradient(180deg, #000 0%, transparent 85%);
+  -webkit-mask-image:linear-gradient(180deg, #000 0%, transparent 85%);
+}
+.grad-header, .scr-hdr, .onb-hero { position:relative; }
+.grad-header > *, .scr-hdr > *, .onb-hero > * { position:relative; z-index:1 }
+
+/* Focus screen gradient sweep */
+.focus-sweep{position:absolute;inset:0;background:
+  radial-gradient(ellipse 80% 50% at 50% 35%, var(--neon-glow) 0%, transparent 55%),
+  repeating-linear-gradient(115deg, transparent 0 40px, var(--pat-line) 40px 41px);
+  opacity:.6;pointer-events:none}
+
+/* ══════ MICRO-ANIMATIONS (O) ══════ */
+@keyframes shimmer{
+  0%{background-position:-200px 0}
+  100%{background-position:200px 0}
+}
+.shine{position:relative;overflow:hidden}
+.shine::after{
+  content:'';position:absolute;top:-100%;left:-100%;width:60%;height:300%;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.05) 50%,transparent 60%);
+  animation:sweepShine 6s ease-in-out infinite;pointer-events:none;
+}
+@keyframes sweepShine{
+  0%,30%{transform:translate(-30%,-20%) rotate(0deg)}
+  60%,100%{transform:translate(260%,60%) rotate(0deg)}
+}
+
+@keyframes tickIn{
+  0%{opacity:0;transform:translateY(4px) scale(.98)}
+  100%{opacity:1;transform:none}
+}
+.tick-in{animation:tickIn .4s cubic-bezier(.4,0,.2,1) both}
+
+@keyframes numPop{
+  0%{transform:translateY(6px);opacity:0}
+  60%{transform:translateY(-2px);opacity:1}
+  100%{transform:none;opacity:1}
+}
+.bal-num, .focus-bal{animation:numPop .6s cubic-bezier(.34,1.56,.64,1) both}
+
+@keyframes ringDraw{from{stroke-dashoffset:var(--ring-from,400)}to{stroke-dashoffset:var(--ring-to,0)}}
+.ring-anim{animation:ringDraw 1.2s cubic-bezier(.4,0,.2,1) both}
+
+@keyframes insertSlide{
+  from{opacity:0;transform:translateY(10px);max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0}
+  to{opacity:1;transform:none}
+}
+.insight{animation:insertSlide .45s cubic-bezier(.4,0,.2,1) both}
+.insight:nth-child(1){animation-delay:.05s}
+.insight:nth-child(2){animation-delay:.15s}
+.insight:nth-child(3){animation-delay:.25s}
+
+/* Scard stagger on dashboard */
+.sc-anim{animation:tickIn .5s cubic-bezier(.4,0,.2,1) both}
+.sc-anim:nth-child(1){animation-delay:.05s}
+.sc-anim:nth-child(2){animation-delay:.12s}
+.sc-anim:nth-child(3){animation-delay:.19s}
+.sc-anim:nth-child(4){animation-delay:.26s}
+
+/* Tab press ripple */
+.tab-bar .tab{position:relative;overflow:hidden}
+.tab::after{content:'';position:absolute;inset:50% 50%;width:0;height:0;border-radius:50%;background:var(--neon-dim);transition:all .35s}
+.tab:active::after{inset:0;width:auto;height:auto}
+
+/* ══════ REFINED DARK (M) — OLED-leaning ══════ */
+[data-theme="dark"]{
+  --bg:#09090C;
+  --surface:#121218;
+  --surface2:#1A1A22;
+  --card:#141419;
+  --card2:#1C1C24;
+  --border:#22222C;
+  --border2:#2E2E3A;
+  --pat-line:rgba(170,255,0,0.035);
+  --pat-dot:rgba(170,255,0,0.065);
+  --hdr-grad:linear-gradient(155deg,#16220C 0%,#0E1614 42%,#09090C 100%);
+  --hdr-grad2:linear-gradient(155deg,#16220C 0%,#0E1614 50%,#09090C 100%);
+  --hdr-border:rgba(170,255,0,0.10);
+  --page-bg:#060609;
+  --tab-bar-bg:linear-gradient(180deg,rgba(9,9,12,0) 0%,rgba(18,18,24,.97) 30%,#111118 100%);
+}
+
+/* ══════ REFINED LIGHT (N) — Premium cream ══════ */
+[data-theme="light"]{
+  --bg:#F5F3ED;
+  --surface:#FFFFFF;
+  --surface2:#ECEAE2;
+  --card:#FFFFFF;
+  --card2:#F0EEE6;
+  --neon:#5EA500;
+  --neon-dim:rgba(94,165,0,0.10);
+  --neon-glow:rgba(94,165,0,0.32);
+  --neon-ink:#FFFFFF;
+  --text:#15150F;
+  --text2:#3D3D35;
+  --muted:#70706A;
+  --muted2:#B0B0A8;
+  --green:#098F5C;
+  --red:#C53030;
+  --purple:#7C3AED;
+  --amber:#B45309;
+  --border:#E2E0D6;
+  --border2:#D2D0C6;
+  --tab-icon:#79796E;
+  --tab-lbl:#5A5A50;
+  --status-ico:#15150F;
+  --notch:#15150F;
+  --home-ind:rgba(0,0,0,.35);
+  --pat-line:rgba(94,165,0,0.08);
+  --pat-dot:rgba(94,165,0,0.13);
+  --hdr-grad:linear-gradient(155deg,#D9E8B8 0%,#E8EBDB 42%,#F5F3ED 100%);
+  --hdr-grad2:linear-gradient(155deg,#D9E8B8 0%,#E8EBDB 50%,#F5F3ED 100%);
+  --hdr-border:rgba(94,165,0,0.22);
+  --page-bg:#E8E5D8;
+  --page-g1:rgba(94,165,0,0.10);
+  --page-g2:rgba(124,58,237,0.05);
+  --tab-bar-bg:linear-gradient(180deg,rgba(245,243,237,0) 0%,rgba(255,255,255,.97) 30%,#FFFFFF 100%);
+  --shadow-fab:0 4px 16px rgba(94,165,0,0.35);
+}
+[data-theme="light"] .ios-notch{background:#15150F}
+
+/* ══════ ADD-TRANSACTION MODAL (E) ══════ */
+.addtx-modal{max-height:92%}
+.addtx-tabs{display:flex;gap:6px;padding:0 20px 12px}
+.attab{flex:1;padding:10px;text-align:center;border-radius:9px;border:1px solid var(--border2);background:var(--card);font-size:11px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;color:var(--muted2);transition:all .2s}
+.attab.active{color:var(--neon-ink);background:var(--neon);border-color:var(--neon)}
+.attab[data-t="in"].active{background:var(--green);border-color:var(--green);color:#fff}
+
+.attx-amount{padding:16px 20px 8px;text-align:center;background:var(--card);margin:0 20px;border-radius:14px;border:1px solid var(--border2);position:relative;overflow:hidden}
+.attx-amount-lbl{font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.attx-amount-val{font-family:var(--mono);font-size:42px;font-weight:900;letter-spacing:-1.8px;line-height:1;color:var(--text)}
+.attx-amount-val .caret{display:inline-block;width:2px;height:32px;background:var(--neon);margin-left:3px;vertical-align:-6px;animation:blink 1s steps(2) infinite}
+.attx-amount-val .zero{color:var(--muted2)}
+@keyframes blink{50%{opacity:0}}
+.attx-amount-glow{position:absolute;inset:0;background:radial-gradient(ellipse at center top, var(--neon-glow), transparent 60%);opacity:.35;pointer-events:none}
+
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 20px 0}
+.kp{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px 0;font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);cursor:pointer;transition:all .15s}
+.kp:hover{background:var(--card2);border-color:var(--neon-glow)}
+.kp:active{transform:scale(.96);background:var(--neon-dim)}
+.kp-del{color:var(--red)}
+
+.attx-sec{padding:12px 20px 0}
+.attx-sec-lbl{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.catc{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:12px 6px;text-align:center;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.catc:hover{border-color:var(--neon-glow)}
+.catc.active{border-color:var(--neon);background:var(--neon-dim)}
+.catc-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff}
+.catc-nm{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text2)}
+.catc.active .catc-nm{color:var(--text)}
+
+.form-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.form-row:last-child{border-bottom:none}
+.form-row-ico{width:30px;height:30px;border-radius:8px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--neon);flex-shrink:0}
+.form-row-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+.form-row-val{font-size:13px;font-weight:600;color:var(--text)}
+.form-group{background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:4px 14px;margin:12px 20px 0}
+
+.attx-submit{width:calc(100% - 40px);margin:16px 20px 24px;padding:16px;background:var(--neon);color:var(--neon-ink);border:none;border-radius:12px;font-weight:900;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+.attx-submit:active{transform:scale(.98)}
+.attx-submit.income{background:var(--green);color:#fff}
+
+/* Essential toggle */
+.ess-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border2);border-radius:11px;margin:12px 20px 0}
+.ess-body{flex:1}
+.ess-ttl{font-size:12px;font-weight:700;color:var(--text)}
+.ess-desc{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ══════ TWEAKS PANEL ══════ */
+.tweaks-panel{position:fixed;right:16px;bottom:16px;background:rgba(20,20,26,.97);border:1px solid var(--border2);border-radius:14px;padding:16px;backdrop-filter:blur(10px);color:#F2F2FF;font-family:var(--sans);z-index:1000;width:260px;display:none;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.tweaks-panel.show{display:block}
+.tweaks-ttl{font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#AAFF00;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.tweaks-sec{margin-bottom:14px}
+.tweaks-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#9898B0;margin-bottom:6px}
+.tweaks-btns{display:flex;gap:5px;flex-wrap:wrap}
+.tweaks-btn{flex:1;min-width:0;padding:7px 8px;border-radius:7px;background:#1E1E26;border:1px solid #2E2E3A;color:#C8C8E0;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.3px;text-transform:uppercase;text-align:center;transition:all .15s}
+.tweaks-btn.active{background:#AAFF00;color:#0F0F12;border-color:#AAFF00}
+.tweaks-close{cursor:pointer;color:#9898B0;font-size:16px;line-height:1}
+
+</style>
+</head>
+<body>
+
+<!-- ══════ SVG ICON SPRITE (Lucide-inspired, 24x24, stroke 1.75) ══════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 4 4 6-7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h12v4h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="17" cy="13" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M3 17 10 10l4 4 7-7M14 7h7v7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M3 7 10 14l4-4 7 7M14 17h7v-7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pig" viewBox="0 0 24 24"><path d="M12 4c-4 0-8 2.5-8 7 0 2 1 3.5 2 4.5V19h3v-1h6v1h3v-3.5c1-1 2-2.5 2-4.5 0-.8-.2-1.6-.5-2.3l2-1.2-1-2-2.5 1.5C15.7 5 14 4 12 4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="9" cy="11" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path d="M4 4v6a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V4M12 14v6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2v-9Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6ZM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3 21 21M6.5 6.5C4 8.3 2 12 2 12s3.5 7 10 7c2.3 0 4.3-.8 5.9-2M9.8 5.1A9 9 0 0 1 12 5c6.5 0 10 7 10 7s-1 2-2.8 4M10 10a2.8 2.8 0 0 0 4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m11 12 10-10M17 6l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17h6M10 20h4M12 3a6 6 0 0 0-4 10.5c1 1 1.5 1.5 1.5 3h5c0-1.5.5-2 1.5-3A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-7.9 6 6 0 0 1 11.7 1.3A4 4 0 0 1 17 18H7Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 1 21h22L12 3ZM12 10v5M12 18h0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m8 12 3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 21V4M4 4h13l-3 4 3 4H4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 0 1 4 0v5M11 11V4a2 2 0 0 1 4 0v7M15 11V6a2 2 0 0 1 4 0v9a6 6 0 0 1-12 0v-3a2 2 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m21 21-5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m19.4 15-.8 1.4a2 2 0 0 1-2.6.8L14 16.2a2 2 0 0 0-2 0L9.9 17.2a2 2 0 0 1-2.6-.8L6.5 15a2 2 0 0 0-1-1L4 13.2a2 2 0 0 1 0-2.4L5.5 10a2 2 0 0 0 1-1l.8-1.4a2 2 0 0 1 2.6-.8L12 7.8a2 2 0 0 0 2 0l2.1-1a2 2 0 0 1 2.6.8L19.4 9a2 2 0 0 0 1 1l1.5.8a2 2 0 0 1 0 2.4L20.5 14a2 2 0 0 0-1 1Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M4 6h0M4 12h0M4 18h0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0V4ZM5 6H3v2a3 3 0 0 0 3 3M19 6h2v2a3 3 0 0 1-3 3M9 21h6M12 14v7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2V5Z" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M19 17H6a2 2 0 0 0 0 4h13" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M7 7h10l2 7a4 4 0 0 1-8 0l2-7ZM3 14l2-7 2 7a2 2 0 1 1-4 0Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    <!-- Brand logo marks (B) -->
+    <symbol id="logo-flow" viewBox="0 0 40 40"><path d="M6 28c4-8 10-8 14 0s10 8 14 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="logo-f" viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="9" fill="currentColor"/><path d="M14 28V12h13M14 20h9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="logo-ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 6v14l10 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrapper">
+
+<div class="nav-row">
+  <div class="nav-tab active" onclick="go('dash')">Dashboard</div>
+  <div class="nav-tab" onclick="go('tx')">Despesas</div>
+  <div class="nav-tab" onclick="go('fixed')">Fixas</div>
+  <div class="nav-tab" onclick="go('income')">Entradas</div>
+  <div class="nav-tab" onclick="go('goals')">Metas</div>
+  <div class="nav-tab" onclick="go('settings')">Settings</div>
+  <div class="nav-tab" onclick="go('export')">Exportar</div>
+  <div class="nav-tab" onclick="go('focus')">Foco</div>
+  <div class="nav-tab" onclick="go('empty')">Empty</div>
+  <div class="nav-tab" onclick="startOnb()">Onboarding</div>
+  <div class="nav-tab" onclick="openModal('score')">Score</div>
+  <div class="nav-tab" onclick="openModal('budget')">Orçamentos</div>
+</div>
+
+<div class="phone" id="phone">
+
+<!-- status bar + notch + home indicator (A) -->
+<div class="ios-notch"></div>
+<div class="ios-status" id="iosStatus" style="color:var(--status-ico)">
+  <div class="ios-time">9:41</div>
+  <div class="ios-icons">
+    <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="3" height="4" rx=".6"/><rect x="4" y="4" width="3" height="6" rx=".6"/><rect x="8" y="2" width="3" height="8" rx=".6"/><rect x="12" y="0" width="3" height="10" rx=".6"/></svg>
+    <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><path d="M7 2.5c2 0 3.7.7 5 1.9l.8-.8C11.3 2.2 9.2 1.4 7 1.4S2.7 2.2 1.2 3.6L2 4.4c1.3-1.2 3-1.9 5-1.9zm0 3c1.2 0 2.3.4 3 1.2l.8-.8c-1-1-2.3-1.6-3.8-1.6S4.2 4.9 3.2 5.9l.8.8c.7-.8 1.8-1.2 3-1.2zm0 3c.6 0 1.1.2 1.5.6L7 10.5 5.5 9.1c.4-.4.9-.6 1.5-.6z"/></svg>
+    <svg width="25" height="11" viewBox="0 0 25 11"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="18" height="7" rx="1.5" fill="currentColor"/><rect x="22.5" y="3.5" width="1.5" height="4" rx=".5" fill="currentColor" opacity=".5"/></svg>
+  </div>
+</div>
+<div class="home-ind"></div>
+
+<!-- pull-to-refresh (P) -->
+<div class="ptr" id="ptr">
+  <div class="ptr-spin"></div>
+  <div class="ptr-text">Atualizando…</div>
+</div>
+
+<!-- ══════ DASHBOARD ══════ -->
+<div class="screen active" id="s-dash">
+  <div class="scroll" data-ptr>
+    <div class="grad-header">
+      <div class="header-top">
+        <div class="wordmark">Finance<span>Flow</span></div>
+        <div class="avatar" onclick="go('settings')"><div class="avatar-l">R</div></div>
+      </div>
+      <div class="bal-lbl">Saldo disponível
+        <button class="eye-btn" id="eyeBtn" onclick="toggleBal()">👁</button>
+      </div>
+      <div class="bal-num" id="balNum">R$ <span id="balCount">0</span><span class="bal-cents" id="balCents">,54</span></div>
+      <div class="bal-hid" id="balHid">••••••</div>
+      <span id="sPill" class="status-chip" style="background:rgba(0,229,160,0.12);color:#00E5A0">
+        <span class="sdot" style="background:#00E5A0"></span>Saldo positivo · +12% vs fev
+      </span>
+      <div class="month-strip">
+        <div class="mpill" onclick="selMonth(this)">Jan</div>
+        <div class="mpill" onclick="selMonth(this)">Fev</div>
+        <div class="mpill active" onclick="selMonth(this)">Mar</div>
+        <div class="mpill" onclick="selMonth(this)">Abr</div>
+        <div class="mpill" onclick="selMonth(this)">Mai</div>
+        <div class="mpill" onclick="selMonth(this)">Jun</div>
+        <div class="mpill" onclick="selMonth(this)">Jul</div>
+        <div class="mpill" onclick="selMonth(this)">Ago</div>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-top:6px">
+      <div class="sec-lbl">Resumo · Março 2026</div>
+      <div class="grid2">
+        <div class="scard" onclick="go('income')">
+          <div class="sc-shine" style="background:#00E5A0"></div>
+          <div class="sc-tag" style="color:#00E5A0">Entradas</div>
+          <div class="sc-val hideable" id="si">R$ 16.891</div>
+          <div class="sc-sub">Total do mês</div>
+          <div class="sc-line" style="background:#00E5A0"></div>
+        </div>
+        <div class="scard" onclick="go('tx')">
+          <div class="sc-shine" style="background:#FF6060"></div>
+          <div class="sc-tag" style="color:#FF6060">Saídas</div>
+          <div class="sc-val hideable" id="se">R$ 5.184</div>
+          <div class="sc-sub">Var. + fixas pagas</div>
+          <div class="sc-line" style="background:#FF6060"></div>
+        </div>
+        <div class="scard" onclick="go('tx')">
+          <div class="sc-shine" style="background:#FFBB45"></div>
+          <div class="sc-tag" style="color:#FFBB45">Crédito</div>
+          <div class="sc-val hideable" id="sc">R$ 693</div>
+          <div class="sc-sub">Despesas variáveis</div>
+          <div class="sc-line" style="background:#FFBB45"></div>
+        </div>
+        <div class="scard" onclick="go('goals')">
+          <div class="sc-shine" style="background:#C084FC"></div>
+          <div class="sc-tag" style="color:#C084FC">Reservas</div>
+          <div class="sc-val hideable" id="sr">R$ 2.185</div>
+          <div class="sc-sub">Guardado esse mês</div>
+          <div class="sc-line" style="background:#C084FC"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insights (H) -->
+    <div class="sec" style="margin-top:20px">
+      <div class="sec-lbl">💡 Insights do mês <span class="sec-lbl-link" onclick="alert('Ver todos')">Todos</span></div>
+    </div>
+    <div class="insights-stack">
+      <div class="insight" style="border-left-color:var(--amber)">
+        <div class="ins-row">
+          <div class="ins-emo">⚠️</div>
+          <div class="ins-body">
+            <div class="ins-ttl" style="color:var(--amber)">Gasto acima do normal</div>
+            <div class="ins-msg">Você gastou <b>48% a mais</b> em alimentação comparado ao mês passado.</div>
+            <button class="ins-action" style="border-color:var(--amber);color:var(--amber)" onclick="go('tx')">Ver despesas →</button>
+          </div>
+          <button class="ins-dismiss" onclick="dismissIns(this)">×</button>
+        </div>
+      </div>
+      <div class="insight" style="border-left-color:var(--red)">
+        <div class="ins-row">
+          <div class="ins-emo">⚠️</div>
+          <div class="ins-body">
+            <div class="ins-ttl" style="color:var(--red)">Orçamento quase no limite</div>
+            <div class="ins-msg"><b>87%</b> do orçamento de lazer já foi usado. Restam <b>R$ 78,30</b>.</div>
+            <button class="ins-action" style="border-color:var(--red);color:var(--red)" onclick="openModal('budget')">Ver orçamento →</button>
+          </div>
+          <button class="ins-dismiss" onclick="dismissIns(this)">×</button>
+        </div>
+      </div>
+      <div class="insight" style="border-left-color:var(--neon)">
+        <div class="ins-row">
+          <div class="ins-emo">✅</div>
+          <div class="ins-body">
+            <div class="ins-ttl" style="color:var(--neon)">Marco de 25% atingido</div>
+            <div class="ins-msg">Você chegou a <b>25% da sua reserva de emergência</b>. Continue assim!</div>
+            <button class="ins-action" style="border-color:var(--neon);color:var(--neon)" onclick="go('goals')">Ver metas →</button>
+          </div>
+          <button class="ins-dismiss" onclick="dismissIns(this)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saúde financeira (clickable → score modal D) -->
+    <div class="sec" style="margin-top:20px"><div class="sec-lbl">🛡️ Saúde financeira</div></div>
+    <div class="block" onclick="openModal('score')" style="cursor:pointer">
+      <span class="score-badge" style="background:rgba(170,255,0,0.1);color:var(--neon)">Excelente · 82/100</span>
+      <div class="score-row">
+        <div class="score-ring">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle cx="35" cy="35" r="29" fill="none" stroke="var(--border)" stroke-width="7"/>
+            <circle cx="35" cy="35" r="29" fill="none" stroke="var(--neon)" stroke-width="7" stroke-dasharray="149.5 182" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 35 35)"/>
+          </svg>
+          <div class="score-n" style="color:var(--neon)">82</div>
+        </div>
+        <div class="score-tip">Você está no caminho certo. Toque para ver as <b style="color:var(--text)">5 dimensões</b> do seu score.</div>
+      </div>
+    </div>
+
+    <!-- Uso do orçamento -->
+    <div class="sec"><div class="sec-lbl">📊 Uso do orçamento</div></div>
+    <div class="block">
+      <div class="b-row">
+        <span class="b-ttl">Gasto vs. renda</span>
+        <span class="b-big" style="color:var(--neon)">31%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-f" id="bf1" style="width:0;background:var(--neon)"></div></div>
+      <div class="bar-lbl"><span>Gasto <b>R$ 5.184</b></span><span>Renda <b>R$ 16.891</b></span></div>
+    </div>
+
+    <!-- Projeção 90 dias (H) -->
+    <div class="sec"><div class="sec-lbl">📈 Projeção 90 dias</div></div>
+    <div class="block">
+      <div class="b-row">
+        <div><span class="b-ttl" style="display:block">Saldo futuro estimado</span><span style="font-size:9px;color:var(--muted);letter-spacing:.5px">Média dos últimos 3 meses</span></div>
+        <span style="font-family:var(--mono);font-size:13px;font-weight:900;color:var(--neon);padding:3px 8px;border-radius:6px;background:rgba(170,255,0,.12)">+R$ 8,4k</span>
+      </div>
+      <svg width="100%" height="90" viewBox="0 0 320 100" preserveAspectRatio="none" style="margin-top:4px">
+        <defs>
+          <linearGradient id="pg" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#AAFF00" stop-opacity=".25"/>
+            <stop offset="1" stop-color="#AAFF00" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#pg)" d="M 10 72 L 10 62 L 60 54 L 110 58 L 160 48 L 160 76 Z"/>
+        <path fill="none" stroke="var(--neon)" stroke-width="2.5" stroke-linecap="round" d="M 10 62 L 60 54 L 110 58 L 160 48"/>
+        <path fill="url(#pg)" opacity=".55" d="M 160 76 L 160 48 L 210 40 L 260 28 L 310 20 L 310 76 Z"/>
+        <path fill="none" stroke="var(--neon)" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round" d="M 160 48 L 210 40 L 260 28 L 310 20"/>
+        <line x1="160" y1="14" x2="160" y2="80" stroke="var(--muted2)" stroke-width="1" stroke-dasharray="2 3"/>
+        <circle cx="160" cy="48" r="4" fill="var(--neon)" stroke="var(--bg)" stroke-width="2"/>
+        <text x="160" y="10" fill="var(--muted)" font-size="8" text-anchor="middle" font-weight="700" letter-spacing="1.5">HOJE</text>
+      </svg>
+      <div class="proj-stats">
+        <div class="proj-stat"><div class="proj-stat-lbl">30 dias</div><div class="proj-stat-val">R$ 6.947</div></div>
+        <div class="proj-stat"><div class="proj-stat-lbl">60 dias</div><div class="proj-stat-val">R$ 10.046</div></div>
+        <div class="proj-stat"><div class="proj-stat-lbl">90 dias</div><div class="proj-stat-val">R$ 12.247</div></div>
+      </div>
+    </div>
+
+    <div class="sec"><div class="sec-lbl">💳 Despesas fixas <span class="sec-lbl-link" onclick="go('fixed')">Ver todas →</span></div></div>
+    <div class="block">
+      <div class="b-row"><span class="b-ttl">Pagamentos</span><span style="font-family:var(--mono);font-size:13px;font-weight:900;color:var(--amber)">72%</span></div>
+      <div class="bar-bg"><div class="bar-f" id="bf2" style="width:0;background:var(--amber)"></div></div>
+      <div class="bar-lbl"><span>Pago <b>R$ 2.827</b></span><span>Total <b>R$ 3.434</b></span></div>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--card2);border-radius:8px;border:1px solid var(--border2)">
+          <span style="font-size:12px;color:var(--text2);font-weight:600">Condomínio</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--amber);font-weight:900">R$ 350,00</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--card2);border-radius:8px;border:1px solid var(--border2)">
+          <span style="font-size:12px;color:var(--text2);font-weight:600">Acupuntura</span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--amber);font-weight:900">R$ 120,00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec"><div class="sec-lbl">🕓 Últimas transações <span class="sec-lbl-link" onclick="go('tx')">Ver todas →</span></div></div>
+    <div class="block" style="padding:0;overflow:hidden">
+      <div class="tx-item" style="padding:12px 16px">
+        <div class="tx-dot-wrap" style="background:rgba(0,229,160,0.1)"><div class="tx-dot" style="background:#00E5A0"></div></div>
+        <div style="flex:1"><div class="tx-cat">Saúde · 18 mar</div><div class="tx-name">Saúde e Bem-estar</div><span class="tx-tag" style="background:rgba(0,229,160,0.1);color:#00E5A0">Essencial</span></div>
+        <div class="tx-amt" style="color:var(--red)">−R$ 31,45</div>
+      </div>
+      <div class="tx-item" style="padding:12px 16px">
+        <div class="tx-dot-wrap" style="background:rgba(255,187,69,0.1)"><div class="tx-dot" style="background:#FFBB45"></div></div>
+        <div style="flex:1"><div class="tx-cat">Alimentação · 17 mar</div><div class="tx-name">Alimentação</div></div>
+        <div class="tx-amt" style="color:var(--red)">−R$ 25,48</div>
+      </div>
+      <div class="tx-item" style="padding:12px 16px;border-bottom:none">
+        <div class="tx-dot-wrap" style="background:rgba(192,132,252,0.1)"><div class="tx-dot" style="background:#C084FC"></div></div>
+        <div style="flex:1"><div class="tx-cat">Contas · 09 mar</div><div class="tx-name">Contas</div><span class="tx-tag" style="background:rgba(0,229,160,0.1);color:#00E5A0">Essencial</span></div>
+        <div class="tx-amt" style="color:var(--red)">−R$ 139,79</div>
+      </div>
+    </div>
+
+    <div class="sec"><div class="sec-lbl">⚡ Ações rápidas</div></div>
+    <div class="block">
+      <div class="qa-grid">
+        <div class="qa" onclick="go('tx')"><span class="qa-ico" style="color:var(--neon)">+</span><span class="qa-lbl" style="color:var(--neon)">Novo</span></div>
+        <div class="qa" onclick="openModal('budget')"><span class="qa-ico">📊</span><span class="qa-lbl" style="color:var(--text2)">Orçamento</span></div>
+        <div class="qa" onclick="go('goals')"><span class="qa-ico">🎯</span><span class="qa-lbl" style="color:var(--text2)">Metas</span></div>
+        <div class="qa" onclick="go('export')"><span class="qa-ico">⚡</span><span class="qa-lbl" style="color:var(--text2)">Exportar</span></div>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+  <div class="fab" onclick="pulseFab()"><span class="fab-plus">+</span></div>
+  <div class="tab-bar" data-tab="dash"></div>
+</div>
+
+<!-- ══════ TRANSACTIONS (I) ══════ -->
+<div class="screen" id="s-tx">
+  <div class="scr-hdr">
+    <div class="hdr-row">
+      <div><div class="scr-ttl">Despesas</div><div class="scr-sub" style="color:var(--red)">R$ 693,57 em março</div></div>
+      <button class="neon-btn">+ Novo</button>
+    </div>
+  </div>
+  <!-- search -->
+  <div class="search-box">
+    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input placeholder="Buscar transação…"/>
+  </div>
+  <div class="filter-bar">
+    <div class="fchip active" onclick="selFchip(this)">Todos</div>
+    <div class="fchip" onclick="selFchip(this)">Alimentação</div>
+    <div class="fchip" onclick="selFchip(this)">Saúde</div>
+    <div class="fchip" onclick="selFchip(this)">Academia</div>
+    <div class="fchip" onclick="selFchip(this)">Contas</div>
+    <div class="fchip" onclick="selFchip(this)">Transporte</div>
+  </div>
+  <div class="stats-bar" style="margin-top:12px">
+    <div class="ss"><div class="ss-lbl">Essenciais</div><div class="ss-val" style="color:var(--green)">R$ 524</div></div>
+    <div class="ss-div"></div>
+    <div class="ss"><div class="ss-lbl">Não essenc.</div><div class="ss-val" style="color:var(--amber)">R$ 169</div></div>
+    <div class="ss-div"></div>
+    <div class="ss"><div class="ss-lbl">Total</div><div class="ss-val" style="color:var(--text)">12 itens</div></div>
+  </div>
+  <div class="scroll" style="padding:0 0 98px" data-ptr>
+    <!-- Day group: Hoje (I) -->
+    <div class="day-hdr"><div class="day-ttl">Hoje · 18 mar</div><div class="day-total">−R$ 31,45</div></div>
+    <div class="lst">
+      <div class="swipe" onclick="toggleSwipe(this,event)">
+        <div class="swipe-del" onclick="delSwipe(this,event)">Apagar</div>
+        <div class="swipe-content">
+          <div class="tx-item" style="padding:12px 16px;border-bottom:none">
+            <div class="tx-dot-wrap" style="background:rgba(0,229,160,0.1)"><div class="tx-dot" style="background:#00E5A0"></div></div>
+            <div style="flex:1"><div class="tx-cat">Saúde · 09:32 · Pix</div><div class="tx-name">Saúde e Bem-estar</div><span class="tx-tag" style="background:rgba(0,229,160,0.1);color:#00E5A0">Essencial</span></div>
+            <div class="tx-amt" style="color:var(--red)">−R$ 31,45</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-hdr"><div class="day-ttl">Ontem · 17 mar</div><div class="day-total">−R$ 73,19</div></div>
+    <div class="lst">
+      <div class="swipe" onclick="toggleSwipe(this,event)">
+        <div class="swipe-del" onclick="delSwipe(this,event)">Apagar</div>
+        <div class="swipe-content">
+          <div class="tx-item" style="padding:12px 16px">
+            <div class="tx-dot-wrap" style="background:rgba(255,187,69,0.1)"><div class="tx-dot" style="background:#FFBB45"></div></div>
+            <div style="flex:1"><div class="tx-cat">Alimentação · 12:40 · Pix</div><div class="tx-name">Alimentação</div></div>
+            <div class="tx-amt" style="color:var(--red)">−R$ 25,48</div>
+          </div>
+        </div>
+      </div>
+      <div class="swipe" onclick="toggleSwipe(this,event)">
+        <div class="swipe-del" onclick="delSwipe(this,event)">Apagar</div>
+        <div class="swipe-content">
+          <div class="tx-item" style="padding:12px 16px">
+            <div class="tx-dot-wrap" style="background:rgba(255,187,69,0.1)"><div class="tx-dot" style="background:#FFBB45"></div></div>
+            <div style="flex:1"><div class="tx-cat">Alimentação · 19:15 · Pix</div><div class="tx-name">Jantar</div></div>
+            <div class="tx-amt" style="color:var(--red)">−R$ 13,50</div>
+          </div>
+        </div>
+      </div>
+      <div class="swipe" onclick="toggleSwipe(this,event)">
+        <div class="swipe-del" onclick="delSwipe(this,event)">Apagar</div>
+        <div class="swipe-content">
+          <div class="tx-item" style="padding:12px 16px;border-bottom:none">
+            <div class="tx-dot-wrap" style="background:rgba(0,229,160,0.1)"><div class="tx-dot" style="background:#00E5A0"></div></div>
+            <div style="flex:1"><div class="tx-cat">Saúde · 08:20 · Pix</div><div class="tx-name">Saúde e Bem-estar</div><span class="tx-tag" style="background:rgba(0,229,160,0.1);color:#00E5A0">Essencial</span></div>
+            <div class="tx-amt" style="color:var(--red)">−R$ 34,21</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-hdr"><div class="day-ttl">Esta semana</div><div class="day-total">−R$ 170,17</div></div>
+    <div class="lst">
+      <div class="swipe" onclick="toggleSwipe(this,event)">
+        <div class="swipe-del" onclick="delSwipe(this,event)">Apagar</div>
+        <div class="swipe-content">
+          <div class="tx-item" style="padding:12px 16px">
+            <div class="tx-dot-wrap" style="background:rgba(255,187,69,0.1)"><div class="tx-dot" style="background:#FFBB45"></div></div>
+            <div style="flex:1"><div class="tx-cat">Alimentação · 16 mar · Pix</div><div class="tx-name">Alimentação</div><span class="tx-tag" style="background:rgba(0,229,160,0.1);color:#00E5A0">Essencial</span></div>
+            <div class="tx-amt" style="color:var(--red)">−R$ 30,38</div>
+          </div>
+        </div>
+      </div>
+      <div class="swipe" onclick="toggleSwipe(this,event)">
+        <div class="swipe-del" onclick="delSwipe(this,event)">Apagar</div>
+        <div class="swipe-content">
+          <div class="tx-item" style="padding:12px 16px;border-bottom:none">
+            <div class="tx-dot-wrap" style="background:rgba(192,132,252,0.1)"><div class="tx-dot" style="background:#C084FC"></div></div>
+            <div style="flex:1"><div class="tx-cat">Contas · 09 mar · Pix</div><div class="tx-name">Contas</div><span class="tx-tag" style="background:rgba(0,229,160,0.1);color:#00E5A0">Essencial</span></div>
+            <div class="tx-amt" style="color:var(--red)">−R$ 139,79</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="fab" onclick="pulseFab()"><span class="fab-plus">+</span></div>
+  <div class="tab-bar" data-tab="tx"></div>
+</div>
+
+<!-- ══════ FIXED (J) ══════ -->
+<div class="screen" id="s-fixed">
+  <div class="scr-hdr">
+    <div class="hdr-row">
+      <div><div class="scr-ttl">Fixas</div><div class="scr-sub">7 de 10 pagas neste mês</div></div>
+      <button class="neon-btn">+ Adicionar</button>
+    </div>
+    <div style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+        <span style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Progresso de pagamento</span>
+        <span style="font-family:var(--mono);font-size:34px;font-weight:900;color:var(--neon);letter-spacing:-1.5px">72%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-f" id="bf3" style="width:0;background:var(--neon)"></div></div>
+      <div class="bar-lbl"><span>Pago <b>R$ 2.827</b></span><span>Pendente <b>R$ 607</b></span></div>
+    </div>
+  </div>
+
+  <!-- Tabs A pagar / Pagas -->
+  <div class="tabs-sub">
+    <div class="tsub active" onclick="subTab(this,'pending')">A pagar · 3</div>
+    <div class="tsub" onclick="subTab(this,'paid')">Pagas · 7</div>
+  </div>
+
+  <div class="scroll" style="padding:0 0 98px">
+    <!-- Alerta de vencimento -->
+    <div style="margin:14px 20px 0;background:rgba(255,96,96,0.08);border:1px solid rgba(255,96,96,0.25);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px">
+      <div style="font-size:18px">⚠️</div>
+      <div style="flex:1">
+        <div style="font-size:11px;font-weight:900;color:var(--red);letter-spacing:.5px;text-transform:uppercase">Vencimento próximo</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px"><b style="color:var(--text)">Condomínio</b> vence em <b style="color:var(--red)">3 dias</b></div>
+      </div>
+    </div>
+
+    <div id="tab-pending">
+      <div class="lst" style="margin:14px 20px 0">
+        <div class="fi-row"><div class="fi-chk" onclick="tFi(this,event)"></div><div style="flex:1"><div class="fi-nm">Condomínio</div><div class="fi-due">Vence 21/03 · em 3 dias</div></div><div class="fi-amt" style="color:var(--amber)">R$ 350</div></div>
+        <div class="fi-row"><div class="fi-chk" onclick="tFi(this,event)"></div><div style="flex:1"><div class="fi-nm">Acupuntura</div><div class="fi-due">Vence 25/03 · em 7 dias</div></div><div class="fi-amt" style="color:var(--amber)">R$ 120</div></div>
+        <div class="fi-row" style="border-bottom:none"><div class="fi-chk" onclick="tFi(this,event)"></div><div style="flex:1"><div class="fi-nm">DAS</div><div class="fi-due">Vence 28/03 · em 10 dias</div></div><div class="fi-amt" style="color:var(--amber)">R$ 86</div></div>
+      </div>
+    </div>
+
+    <div id="tab-paid" style="display:none">
+      <div class="lst" style="margin:14px 20px 0">
+        <div class="fi-row"><div class="fi-chk done" onclick="tFi(this,event)">✓</div><div style="flex:1"><div class="fi-nm done">Aluguel</div><div class="fi-date">Pago 19/03/2026</div></div><div class="fi-amt" style="color:var(--green)">R$ 1.000</div></div>
+        <div class="fi-row"><div class="fi-chk done" onclick="tFi(this,event)">✓</div><div style="flex:1"><div class="fi-nm done">Terapia</div><div class="fi-date">Pago 19/03/2026</div></div><div class="fi-amt" style="color:var(--green)">R$ 750</div></div>
+        <div class="fi-row"><div class="fi-chk done" onclick="tFi(this,event)">✓</div><div style="flex:1"><div class="fi-nm done">Luz</div><div class="fi-date">Pago 02/03/2026</div></div><div class="fi-amt" style="color:var(--green)">R$ 327</div></div>
+        <div class="fi-row" style="border-bottom:none"><div class="fi-chk done" onclick="tFi(this,event)">✓</div><div style="flex:1"><div class="fi-nm done">Selma</div><div class="fi-date">Pago 19/03/2026</div></div><div class="fi-amt" style="color:var(--green)">R$ 310</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fab" onclick="pulseFab()"><span class="fab-plus">+</span></div>
+  <div class="tab-bar" data-tab="fixed"></div>
+</div>
+
+<!-- ══════ INCOME (K) ══════ -->
+<div class="screen" id="s-income">
+  <div class="scr-hdr">
+    <div class="hdr-row">
+      <div><div class="scr-ttl">Entradas</div><div class="scr-sub" style="color:var(--green)">R$ 16.891,66 em março</div></div>
+      <button class="neon-btn" style="border-color:var(--green);color:var(--green)">+ Adicionar</button>
+    </div>
+  </div>
+
+  <div style="margin:14px 20px 0;background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.18);border-radius:11px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:3px">5 fontes de renda</div>
+      <div style="font-size:11px;color:rgba(0,229,160,0.6);font-weight:500">Maior: Bonificação Caique (39%)</div>
+    </div>
+    <div style="font-family:var(--mono);font-size:22px;font-weight:900;color:var(--green);letter-spacing:-.8px">R$ 16.891</div>
+  </div>
+
+  <!-- Donut (K) -->
+  <div class="block" style="margin-top:12px">
+    <div class="b-row"><span class="b-ttl">Distribuição das fontes</span></div>
+    <div class="donut-wrap" style="padding:0">
+      <div class="donut-ct">
+        <svg width="120" height="120" viewBox="0 0 120 120" id="incomeDonut"></svg>
+        <div class="donut-center">
+          <div class="donut-lbl">Total</div>
+          <div class="donut-val">R$ 16,8k</div>
+        </div>
+      </div>
+      <div class="legend" id="incomeLegend"></div>
+    </div>
+  </div>
+
+  <!-- Evolução mensal (K) -->
+  <div class="block">
+    <div class="b-row">
+      <span class="b-ttl">Evolução mensal</span>
+      <span style="font-family:var(--mono);font-size:13px;font-weight:900;color:var(--green);padding:3px 8px;border-radius:6px;background:rgba(0,229,160,.12)">↑ 18%</span>
+    </div>
+    <svg width="100%" height="70" viewBox="0 0 300 70" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ig" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#00E5A0" stop-opacity=".3"/>
+          <stop offset="1" stop-color="#00E5A0" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#ig)" d="M 10 50 L 10 42 L 58 38 L 106 44 L 154 28 L 202 22 L 250 16 L 290 12 L 290 58 Z"/>
+      <path fill="none" stroke="#00E5A0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M 10 42 L 58 38 L 106 44 L 154 28 L 202 22 L 250 16 L 290 12"/>
+      <circle cx="290" cy="12" r="4" fill="#00E5A0"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">
+      <span>set</span><span>out</span><span>nov</span><span>dez</span><span>jan</span><span>fev</span><span>mar</span>
+    </div>
+  </div>
+
+  <div class="scroll" style="padding:0 0 98px">
+    <div class="sec-lbl" style="padding:0 20px;margin-top:4px">Ranking de fontes</div>
+    <div class="lst" style="margin:0 20px">
+      <div class="inc-row"><div class="rank top">1</div><div style="flex:1"><div class="inc-nm">Bonificação Caique</div><div class="inc-bar-bg"><div class="inc-bar" style="width:0" data-w="39" data-c="var(--neon)"></div></div><div class="inc-pct">39% do total</div></div><div class="inc-val" style="color:var(--neon)">R$ 6.574</div></div>
+      <div class="inc-row"><div class="rank">2</div><div style="flex:1"><div class="inc-nm">Salário Bia</div><div class="inc-bar-bg"><div class="inc-bar" style="width:0" data-w="32" data-c="var(--green)"></div></div><div class="inc-pct">32% do total</div></div><div class="inc-val" style="color:var(--green)">R$ 5.427</div></div>
+      <div class="inc-row"><div class="rank">3</div><div style="flex:1"><div class="inc-nm">Adiantamento Caique</div><div class="inc-bar-bg"><div class="inc-bar" style="width:0" data-w="16" data-c="var(--amber)"></div></div><div class="inc-pct">16% do total</div></div><div class="inc-val" style="color:var(--amber)">R$ 2.680</div></div>
+      <div class="inc-row"><div class="rank">4</div><div style="flex:1"><div class="inc-nm">Salário Caique</div><div class="inc-bar-bg"><div class="inc-bar" style="width:0" data-w="12" data-c="var(--amber)"></div></div><div class="inc-pct">12% do total</div></div><div class="inc-val" style="color:var(--amber)">R$ 2.034</div></div>
+      <div class="inc-row" style="border-bottom:none"><div class="rank">5</div><div style="flex:1"><div class="inc-nm">Containner</div><div class="inc-bar-bg"><div class="inc-bar" style="width:0" data-w="1" data-c="var(--muted2)"></div></div><div class="inc-pct">1% do total</div></div><div class="inc-val" style="color:var(--muted)">R$ 175</div></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="fab" onclick="pulseFab()"><span class="fab-plus">+</span></div>
+  <div class="tab-bar" data-tab="income"></div>
+</div>
+
+<!-- ══════ GOALS (L) ══════ -->
+<div class="screen" id="s-goals">
+  <div class="scr-hdr">
+    <div class="scr-ttl">Metas</div>
+    <div class="scr-sub">Total guardado R$ 13.700,00</div>
+  </div>
+  <div class="scroll" style="padding:0 0 98px">
+    <!-- Goal 1 com anel grande -->
+    <div class="goal-blk">
+      <div class="goal-top">
+        <div class="goal-ico" style="background:rgba(192,132,252,0.12)">🛡️</div>
+        <div><div class="goal-ttl">Emergência</div><div class="goal-sub">Meta R$ 86.221,70</div></div>
+        <button class="goal-cta" style="border-color:var(--purple);color:var(--purple)">+ Guardar</button>
+      </div>
+      <div class="ring-wrap">
+        <div class="big-ring">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#C084FC" stroke-width="8" stroke-dasharray="23.9 238.8" stroke-linecap="round" transform="rotate(-90 45 45)"/>
+          </svg>
+          <div class="big-ring-n" style="color:var(--purple)">10%</div>
+        </div>
+        <div style="flex:1">
+          <div class="gn-lbl">Guardado</div>
+          <div class="gn-big" style="color:var(--purple)">R$ 8.500</div>
+          <div class="gn-lbl" style="margin-top:8px">Faltante</div>
+          <div class="gn-sm" style="color:var(--red)">R$ 77.721</div>
+        </div>
+      </div>
+      <div class="ms-row">
+        <div class="ms" style="background:rgba(192,132,252,0.12);border-color:var(--purple);color:var(--purple)">25%</div>
+        <div class="ms" style="border-color:var(--border2);color:var(--muted2)">50%</div>
+        <div class="ms" style="border-color:var(--border2);color:var(--muted2)">75%</div>
+        <div class="ms" style="border-color:var(--border2);color:var(--muted2)">100%</div>
+      </div>
+      <!-- Milestones timeline (L) -->
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="sec-lbl" style="padding:0;margin-bottom:8px">📅 Histórico</div>
+        <div class="mstone done"><div class="mstone-body"><div class="mstone-ttl">Depósito inicial</div><div class="mstone-dt">01/01/2026</div></div><div class="mstone-val">+R$ 3.000</div></div>
+        <div class="mstone done"><div class="mstone-body"><div class="mstone-ttl">Marco 5% atingido</div><div class="mstone-dt">15/02/2026</div></div><div class="mstone-val">+R$ 2.000</div></div>
+        <div class="mstone done"><div class="mstone-body"><div class="mstone-ttl">Depósito mensal</div><div class="mstone-dt">01/03/2026</div></div><div class="mstone-val">+R$ 3.500</div></div>
+        <div class="mstone"><div class="mstone-body"><div class="mstone-ttl faded">Marco 25% — próximo</div><div class="mstone-dt">falta R$ 13.055</div></div><div class="mstone-val" style="color:var(--muted)">R$ 21.555</div></div>
+      </div>
+    </div>
+
+    <div class="goal-blk" style="margin-top:12px">
+      <div class="goal-top">
+        <div class="goal-ico" style="background:rgba(255,187,69,0.12)">🎯</div>
+        <div><div class="goal-ttl">Minha Meta</div><div class="goal-sub">Meta R$ 25.652,50</div></div>
+        <button class="goal-cta" style="border-color:var(--amber);color:var(--amber)">+ Guardar</button>
+      </div>
+      <div class="ring-wrap">
+        <div class="big-ring">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#FFBB45" stroke-width="8" stroke-dasharray="47.8 238.8" stroke-linecap="round" transform="rotate(-90 45 45)"/>
+          </svg>
+          <div class="big-ring-n" style="color:var(--amber)">20%</div>
+        </div>
+        <div style="flex:1">
+          <div class="gn-lbl">Guardado</div>
+          <div class="gn-big" style="color:var(--amber)">R$ 5.200</div>
+          <div class="gn-lbl" style="margin-top:8px">Faltante</div>
+          <div class="gn-sm" style="color:var(--red)">R$ 20.452</div>
+        </div>
+      </div>
+      <div class="ms-row">
+        <div class="ms" style="background:rgba(255,187,69,0.12);border-color:var(--amber);color:var(--amber)">25%</div>
+        <div class="ms" style="border-color:var(--border2);color:var(--muted2)">50%</div>
+        <div class="ms" style="border-color:var(--border2);color:var(--muted2)">75%</div>
+        <div class="ms" style="border-color:var(--border2);color:var(--muted2)">100%</div>
+      </div>
+    </div>
+
+    <div class="summ-blk">
+      <div class="summ-ttl">Consolidado total</div>
+      <div class="summ-row">
+        <div class="si"><div class="si-lbl">Emergência</div><div class="si-val" style="color:var(--purple)">R$ 8.500</div></div>
+        <div class="si-div"></div>
+        <div class="si"><div class="si-lbl">Meta</div><div class="si-val" style="color:var(--amber)">R$ 5.200</div></div>
+        <div class="si-div"></div>
+        <div class="si"><div class="si-lbl">Total</div><div class="si-val" style="color:var(--neon)">R$ 13.700</div></div>
+      </div>
+    </div>
+    <button class="cta-full">Registrar nova reserva</button>
+    <div style="height:8px"></div>
+  </div>
+  <div class="fab" onclick="pulseFab()"><span class="fab-plus">+</span></div>
+  <div class="tab-bar" data-tab="goals"></div>
+</div>
+
+<!-- ══════ SETTINGS (F) ══════ -->
+<div class="screen" id="s-settings">
+  <div class="scr-hdr"><div class="scr-ttl">Ajustes</div><div class="scr-sub">Preferências do app</div></div>
+  <div class="scroll" style="padding:0 0 98px">
+    <!-- Perfil -->
+    <div class="set-sec">
+      <div class="set-sec-lbl">Perfil</div>
+      <div class="set-group">
+        <div class="set-row">
+          <div class="avatar" style="width:42px;height:42px"><div class="avatar-l">R</div></div>
+          <div class="set-body"><div class="set-ttl">Rafael Silva</div><div class="set-desc">rafael.silva@gmail.com</div></div>
+          <span class="set-chev">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tema -->
+    <div class="set-sec">
+      <div class="set-sec-lbl">Aparência</div>
+      <div class="set-group">
+        <div class="theme-swatches">
+          <div class="swatch active" data-theme="dark" onclick="selSwatch(this)">
+            <div class="swatch-prev" style="background:#0F0F12"></div>
+            <div class="swatch-lbl" style="color:var(--neon)">Dark</div>
+          </div>
+          <div class="swatch" data-theme="auto" onclick="selSwatch(this)">
+            <div class="swatch-prev" style="background:linear-gradient(135deg,#F2F2FF 50%,#0F0F12 50%)"></div>
+            <div class="swatch-lbl" style="color:var(--text2)">Auto</div>
+          </div>
+          <div class="swatch" data-theme="light" onclick="selSwatch(this)">
+            <div class="swatch-prev" style="background:#F2F2FF"></div>
+            <div class="swatch-lbl" style="color:var(--text2)">Light</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segurança -->
+    <div class="set-sec">
+      <div class="set-sec-lbl">Segurança</div>
+      <div class="set-group">
+        <div class="set-row">
+          <div class="set-ico">🔒</div>
+          <div class="set-body"><div class="set-ttl">Bloqueio por biometria</div><div class="set-desc">Exigir Face ID ao abrir o app</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ico">👁</div>
+          <div class="set-body"><div class="set-ttl">Ocultar valores</div><div class="set-desc">Borrar automaticamente na home</div></div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ico">🔑</div>
+          <div class="set-body"><div class="set-ttl">Alterar senha</div></div>
+          <span class="set-chev">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notificações -->
+    <div class="set-sec">
+      <div class="set-sec-lbl">Notificações</div>
+      <div class="set-group">
+        <div class="set-row">
+          <div class="set-ico">⏰</div>
+          <div class="set-body"><div class="set-ttl">Lembrete de fixas</div><div class="set-desc">3 dias antes do vencimento</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ico">💡</div>
+          <div class="set-body"><div class="set-ttl">Insights automáticos</div><div class="set-desc">Quando gastar acima da média</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="set-row">
+          <div class="set-ico">🎯</div>
+          <div class="set-body"><div class="set-ttl">Marcos de metas</div><div class="set-desc">A cada 25% atingido</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Salvar na nuvem (F) -->
+    <div class="set-sec">
+      <div class="set-sec-lbl">Dados</div>
+      <div class="set-group">
+        <div class="set-row">
+          <div class="set-ico">☁️</div>
+          <div class="set-body"><div class="set-ttl">Salvar na nuvem</div><div class="set-desc">Seus dados ficam seguros no Google Drive</div></div>
+          <span class="set-val" style="color:var(--green);font-weight:700">Ativo</span>
+          <span class="set-chev">›</span>
+        </div>
+        <div class="set-row">
+          <div class="set-ico">📥</div>
+          <div class="set-body"><div class="set-ttl">Importar dados</div><div class="set-desc">De um arquivo CSV</div></div>
+          <span class="set-chev">›</span>
+        </div>
+        <div class="set-row">
+          <div class="set-ico">📤</div>
+          <div class="set-body"><div class="set-ttl">Exportar relatório</div><div class="set-desc">CSV ou PDF</div></div>
+          <span class="set-chev" onclick="go('export')">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="set-sec" style="margin-bottom:30px">
+      <div class="set-group">
+        <div class="set-row" style="color:var(--red)">
+          <div class="set-ico" style="background:rgba(255,96,96,0.12)">🚪</div>
+          <div class="set-body"><div class="set-ttl" style="color:var(--red)">Sair da conta</div></div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:10px;color:var(--muted2);margin-top:20px;font-family:var(--mono)">FinanceFlow v1.0.0</div>
+    </div>
+  </div>
+  <div class="tab-bar" data-tab="dash"></div>
+</div>
+
+<!-- ══════ EXPORT (G) ══════ -->
+<div class="screen" id="s-export">
+  <div class="scr-hdr"><div class="scr-ttl">Exportar</div><div class="scr-sub">Gere um relatório das suas finanças</div></div>
+  <div class="scroll" style="padding:0 0 98px">
+    <div class="sec-lbl" style="padding:18px 20px 8px">Período</div>
+    <div class="exp-period">
+      <div class="exp-period-opt active" onclick="selExpPeriod(this)">
+        <div class="exp-period-ttl">Este mês</div>
+        <div class="exp-period-desc">Mar/2026 · 6 itens</div>
+      </div>
+      <div class="exp-period-opt" onclick="selExpPeriod(this)">
+        <div class="exp-period-ttl">Últimos 3 meses</div>
+        <div class="exp-period-desc">Jan–Mar · 18 itens</div>
+      </div>
+      <div class="exp-period-opt" onclick="selExpPeriod(this)">
+        <div class="exp-period-ttl">Este ano</div>
+        <div class="exp-period-desc">2026 · 45 itens</div>
+      </div>
+      <div class="exp-period-opt" onclick="selExpPeriod(this)">
+        <div class="exp-period-ttl">Personalizado</div>
+        <div class="exp-period-desc">Escolher datas</div>
+      </div>
+    </div>
+
+    <div class="sec-lbl" style="padding:18px 20px 8px">Formato</div>
+    <div class="exp-format">
+      <div class="exp-fmt active" onclick="selExpFmt(this)">
+        <div class="exp-fmt-badge">CSV</div>
+        <div class="exp-fmt-desc">Planilha · Excel, Numbers</div>
+      </div>
+      <div class="exp-fmt" onclick="selExpFmt(this)">
+        <div class="exp-fmt-badge">PDF</div>
+        <div class="exp-fmt-desc">Relatório com gráficos</div>
+      </div>
+    </div>
+
+    <div class="sec-lbl" style="padding:18px 20px 8px">Prévia do conteúdo</div>
+    <div class="exp-preview">
+      <div class="exp-pv-head">FINANCEFLOW — MARÇO 2026</div>
+      Data,Descrição,Categoria,Valor<br/>
+      18/03,Saúde e Bem-estar,Saúde,-31.45<br/>
+      17/03,Alimentação,Alimentação,-25.48<br/>
+      17/03,Jantar,Alimentação,-13.50<br/>
+      17/03,Saúde e Bem-estar,Saúde,-34.21<br/>
+      16/03,Alimentação,Alimentação,-30.38<br/>
+      09/03,Contas,Contas,-139.79<br/>
+      <br/>
+      <span style="color:var(--neon)">TOTAL GASTO:    R$ 693,57</span><br/>
+      <span style="color:var(--green)">TOTAL ENTRADAS: R$ 16.891,66</span><br/>
+      <span style="color:var(--text)">SALDO DO MÊS:   R$ 16.198,09</span>
+    </div>
+
+    <button class="cta-full" onclick="alert('Baixando relatório…')">Gerar relatório</button>
+    <div style="height:20px"></div>
+  </div>
+  <div class="tab-bar" data-tab="dash"></div>
+</div>
+
+<!-- ══════ FOCUS MODE (Q) ══════ -->
+<div class="screen" id="s-focus">
+  <div class="focus-bg"></div>
+  <div class="focus-exit" onclick="go('dash')">✕ sair do foco</div>
+  <div class="focus-body" style="position:relative;z-index:2">
+    <div class="focus-sub">Saldo disponível · Modo Foco</div>
+    <div class="focus-bal">R$ 9.521<span class="focus-cents">,54</span></div>
+    <div class="focus-chip">
+      <span class="sdot" style="background:var(--green)"></span>+12% vs fevereiro
+    </div>
+    <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:700">Próximo compromisso</div>
+    <div class="focus-next">
+      <div class="focus-next-ico">⏰</div>
+      <div class="focus-next-body">
+        <div class="focus-next-lbl">Vence em 3 dias</div>
+        <div class="focus-next-nm">Condomínio</div>
+      </div>
+      <div class="focus-next-v">R$ 350</div>
+    </div>
+    <div style="margin-top:30px;font-size:11px;color:var(--muted);line-height:1.6;text-align:center;max-width:260px">
+      Nada mais. Só o essencial pra você saber<br/>se está <b style="color:var(--text2)">no azul</b> e o que vem aí.
+    </div>
+  </div>
+</div>
+
+<!-- ══════ EMPTY STATES (M) ══════ -->
+<div class="screen" id="s-empty">
+  <div class="scr-hdr"><div class="scr-ttl">Empty States</div><div class="scr-sub">Para quando não tem nada ainda</div></div>
+  <div class="scroll" style="padding:0 0 98px">
+    <div class="empty">
+      <div class="empty-ico">💸</div>
+      <div class="empty-ttl">Nenhuma despesa ainda</div>
+      <div class="empty-desc">Registre sua primeira despesa para começar a ver onde o dinheiro vai.</div>
+      <div class="empty-cta">+ Adicionar primeira</div>
+    </div>
+    <div style="border-top:1px solid var(--border);margin:0 20px"></div>
+    <div class="empty">
+      <div class="empty-ico">🎯</div>
+      <div class="empty-ttl">Sem metas definidas</div>
+      <div class="empty-desc">Defina uma meta — reserva de emergência, viagem, novo equipamento — e acompanhe o progresso mês a mês.</div>
+      <div class="empty-cta">+ Criar meta</div>
+    </div>
+    <div style="border-top:1px solid var(--border);margin:0 20px"></div>
+    <div class="empty">
+      <div class="empty-ico">💰</div>
+      <div class="empty-ttl">Cadastre suas entradas</div>
+      <div class="empty-desc">Sem fontes de renda, não dá pra calcular seu orçamento. Adicione salário, bonificações ou outras rendas.</div>
+      <div class="empty-cta">+ Adicionar renda</div>
+    </div>
+    <div style="border-top:1px solid var(--border);margin:0 20px"></div>
+    <div class="empty">
+      <div class="empty-ico">👋</div>
+      <div class="empty-ttl">Primeira vez por aqui?</div>
+      <div class="empty-desc">Faça um tour de 30 segundos para conhecer os recursos principais do FinanceFlow.</div>
+      <div class="empty-cta" onclick="startOnb()">Ver tour</div>
+    </div>
+  </div>
+  <div class="tab-bar" data-tab="dash"></div>
+</div>
+
+<!-- ══════ ONBOARDING (N) ══════ -->
+<div class="onb-screen" id="onb">
+  <div class="onb-hero">
+    <div class="onb-art" id="onbArt"></div>
+    <div class="onb-ttl" id="onbTtl"></div>
+    <div class="onb-desc" id="onbDesc"></div>
+  </div>
+  <div class="onb-foot">
+    <div class="onb-dots" id="onbDots"></div>
+    <div class="onb-actions">
+      <div class="onb-skip" onclick="endOnb()">Pular</div>
+      <div class="onb-next" onclick="nextOnb()" id="onbNext">Próximo</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: SCORE (D) ══════ -->
+<div class="modal-overlay" id="m-score">
+  <div class="modal">
+    <div class="modal-grip"></div>
+    <div class="modal-hdr">
+      <div class="modal-ttl">Saúde financeira</div>
+      <div class="modal-close" onclick="closeModal()">×</div>
+    </div>
+    <div class="score-hero">
+      <div class="score-label-hero" style="background:rgba(170,255,0,0.1);color:var(--neon)">Excelente</div>
+      <div class="score-big-ring">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="78" fill="none" stroke="var(--border)" stroke-width="10"/>
+          <circle cx="90" cy="90" r="78" fill="none" stroke="var(--neon)" stroke-width="10" stroke-dasharray="401.8 490" stroke-linecap="round" transform="rotate(-90 90 90)"/>
+        </svg>
+        <div class="score-big-n">
+          <div class="score-big-num" style="color:var(--neon)">82</div>
+          <div class="score-big-of">de 100</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px;max-width:280px;line-height:1.6">
+        Seu score considera 5 dimensões. <b style="color:var(--text2)">Quanto maior, melhor.</b>
+      </div>
+    </div>
+
+    <div class="score-dim">
+      <div class="score-dim-ico" style="background:rgba(192,132,252,0.12)">🛡️</div>
+      <div class="score-dim-body">
+        <div class="score-dim-ttl" style="color:var(--purple)">Reserva de emergência</div>
+        <div class="score-dim-desc">Você tem 1 mês de gastos guardados. Ideal: 6 meses.</div>
+        <div class="bar-bg"><div class="bar-f" style="width:18%;background:var(--purple)"></div></div>
+      </div>
+      <div class="score-dim-val" style="color:var(--purple)">18/100</div>
+    </div>
+
+    <div class="score-dim">
+      <div class="score-dim-ico" style="background:rgba(170,255,0,0.12)">📊</div>
+      <div class="score-dim-body">
+        <div class="score-dim-ttl" style="color:var(--neon)">Controle de orçamento</div>
+        <div class="score-dim-desc">Você gasta apenas 31% da sua renda. Ótimo.</div>
+        <div class="bar-bg"><div class="bar-f" style="width:95%;background:var(--neon)"></div></div>
+      </div>
+      <div class="score-dim-val" style="color:var(--neon)">95/100</div>
+    </div>
+
+    <div class="score-dim">
+      <div class="score-dim-ico" style="background:rgba(0,229,160,0.12)">💳</div>
+      <div class="score-dim-body">
+        <div class="score-dim-ttl" style="color:var(--green)">Dívidas sob controle</div>
+        <div class="score-dim-desc">Sem dívidas ativas registradas.</div>
+        <div class="bar-bg"><div class="bar-f" style="width:100%;background:var(--green)"></div></div>
+      </div>
+      <div class="score-dim-val" style="color:var(--green)">100/100</div>
+    </div>
+
+    <div class="score-dim">
+      <div class="score-dim-ico" style="background:rgba(255,187,69,0.12)">🌱</div>
+      <div class="score-dim-body">
+        <div class="score-dim-ttl" style="color:var(--amber)">Diversificação de renda</div>
+        <div class="score-dim-desc">5 fontes ativas, mas 39% concentrado em uma.</div>
+        <div class="bar-bg"><div class="bar-f" style="width:72%;background:var(--amber)"></div></div>
+      </div>
+      <div class="score-dim-val" style="color:var(--amber)">72/100</div>
+    </div>
+
+    <div class="score-dim">
+      <div class="score-dim-ico" style="background:rgba(0,229,160,0.12)">📅</div>
+      <div class="score-dim-body">
+        <div class="score-dim-ttl" style="color:var(--green)">Consistência</div>
+        <div class="score-dim-desc">Você registra transações há 90 dias seguidos.</div>
+        <div class="bar-bg"><div class="bar-f" style="width:85%;background:var(--green)"></div></div>
+      </div>
+      <div class="score-dim-val" style="color:var(--green)">85/100</div>
+    </div>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- ══════ MODAL: BUDGETS (E) ══════ -->
+<div class="modal-overlay" id="m-budget">
+  <div class="modal">
+    <div class="modal-grip"></div>
+    <div class="modal-hdr">
+      <div class="modal-ttl">Orçamentos</div>
+      <div class="modal-close" onclick="closeModal()">×</div>
+    </div>
+    <div style="padding:0 20px 8px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700">Total previsto</div>
+        <div style="font-family:var(--mono);font-size:22px;font-weight:900;color:var(--neon);letter-spacing:-.8px">R$ 2.300 / 3.200</div>
+      </div>
+      <button class="neon-btn">+ Categoria</button>
+    </div>
+    <div style="padding:12px 20px 20px;font-size:11px;color:var(--muted);line-height:1.5">
+      Método envelope: defina um limite mensal por categoria e acompanhe o uso em tempo real.
+    </div>
+
+    <!-- Alimentação -->
+    <div class="env-card">
+      <div class="env-top">
+        <div>
+          <div class="env-ttl">🍗 Alimentação</div>
+          <div class="env-cat">R$ 487 de R$ 600</div>
+        </div>
+        <div class="env-pct" style="color:var(--amber)">81%</div>
+      </div>
+      <div class="bar-bg"><div class="bar-f" style="width:81%;background:var(--amber)"></div></div>
+      <div class="env-amounts"><span style="color:var(--text2)">Usado</span><span style="color:var(--green)">R$ 113 restantes</span></div>
+      <div class="env-warn" style="background:rgba(255,187,69,0.12);color:var(--amber)">⚠️ Próximo do limite</div>
+    </div>
+
+    <!-- Lazer -->
+    <div class="env-card">
+      <div class="env-top">
+        <div>
+          <div class="env-ttl">🎮 Lazer</div>
+          <div class="env-cat">R$ 522 de R$ 600</div>
+        </div>
+        <div class="env-pct" style="color:var(--red)">87%</div>
+      </div>
+      <div class="bar-bg"><div class="bar-f" style="width:87%;background:var(--red)"></div></div>
+      <div class="env-amounts"><span style="color:var(--text2)">Usado</span><span style="color:var(--red)">R$ 78 restantes</span></div>
+      <div class="env-warn" style="background:rgba(255,96,96,0.12);color:var(--red)">🚨 Atenção ao limite</div>
+    </div>
+
+    <!-- Saúde -->
+    <div class="env-card">
+      <div class="env-top">
+        <div>
+          <div class="env-ttl">💊 Saúde</div>
+          <div class="env-cat">R$ 210 de R$ 500</div>
+        </div>
+        <div class="env-pct" style="color:var(--green)">42%</div>
+      </div>
+      <div class="bar-bg"><div class="bar-f" style="width:42%;background:var(--green)"></div></div>
+      <div class="env-amounts"><span style="color:var(--text2)">Usado</span><span style="color:var(--green)">R$ 290 restantes</span></div>
+    </div>
+
+    <!-- Transporte -->
+    <div class="env-card">
+      <div class="env-top">
+        <div>
+          <div class="env-ttl">🚗 Transporte</div>
+          <div class="env-cat">R$ 325 de R$ 400</div>
+        </div>
+        <div class="env-pct" style="color:var(--amber)">81%</div>
+      </div>
+      <div class="bar-bg"><div class="bar-f" style="width:81%;background:var(--amber)"></div></div>
+      <div class="env-amounts"><span style="color:var(--text2)">Usado</span><span style="color:var(--green)">R$ 75 restantes</span></div>
+    </div>
+
+    <!-- Contas -->
+    <div class="env-card">
+      <div class="env-top">
+        <div>
+          <div class="env-ttl">🧾 Contas</div>
+          <div class="env-cat">R$ 756 de R$ 1.100</div>
+        </div>
+        <div class="env-pct" style="color:var(--green)">69%</div>
+      </div>
+      <div class="bar-bg"><div class="bar-f" style="width:69%;background:var(--green)"></div></div>
+      <div class="env-amounts"><span style="color:var(--text2)">Usado</span><span style="color:var(--green)">R$ 344 restantes</span></div>
+    </div>
+
+    <div style="height:30px"></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+// ─── Tab bar HTML (reused) ───
+const TABBAR = (active) => {
+  const tabs = [
+    ['dash',  'Início',   '<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>'],
+    ['tx',    'Despesas', '<path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>'],
+    ['fixed', 'Fixas',    '<path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>'],
+    ['income','Entradas', '<path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>'],
+    ['goals', 'Metas',    '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.88-11.71L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z"/>'],
+  ];
+  return tabs.map(([id,lbl,svg]) => `
+    <div class="tab${id===active?' active':''}" onclick="go('${id}')">
+      <div class="tab-ico-wrap"><svg viewBox="0 0 24 24">${svg}</svg></div>
+      <span class="tab-lbl">${lbl}</span>
+      <div class="tab-dot"></div>
+    </div>`).join('');
+};
+document.querySelectorAll('.tab-bar[data-tab]').forEach(tb => {
+  tb.innerHTML = TABBAR(tb.dataset.tab);
+});
+
+// ─── Navigation ───
+const SCREENS = ['dash','tx','fixed','income','goals','settings','export','focus','empty'];
+function go(n){
+  if (!SCREENS.includes(n)) return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+n).classList.add('active');
+  const navMap = {dash:0,tx:1,fixed:2,income:3,goals:4,settings:5,export:6,focus:7,empty:8};
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('active',i===navMap[n]));
+  // Hide status bar on focus / onboarding
+  const hideStatus = n === 'focus';
+  document.getElementById('iosStatus').style.display = hideStatus ? 'none' : 'flex';
+  document.querySelector('.ios-notch').style.display = hideStatus ? 'none' : 'block';
+  // Trigger animations when entering screens
+  setTimeout(triggerAnims, 40);
+}
+
+// ─── Count-up (O) ───
+function countUp(el, from, to, dur=1200, fmt){
+  const start = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t-start)/dur);
+    const eased = 1 - Math.pow(1-p, 3);
+    const v = from + (to-from)*eased;
+    el.textContent = fmt ? fmt(v) : Math.round(v);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function triggerAnims(){
+  // balance count-up (O)
+  const bc = document.getElementById('balCount');
+  if (bc && !bc.dataset.done){
+    bc.dataset.done='1';
+    countUp(bc, 0, 9521, 1400, v => Math.round(v).toLocaleString('pt-BR').replace(/,/g,'.'));
+  }
+  // progress bars
+  setTimeout(() => {
+    const b1 = document.getElementById('bf1'); if (b1) b1.style.width = '31%';
+    const b2 = document.getElementById('bf2'); if (b2) b2.style.width = '72%';
+    const b3 = document.getElementById('bf3'); if (b3) b3.style.width = '72%';
+  }, 200);
+  // income bars
+  document.querySelectorAll('.inc-bar[data-w]').forEach((b,i) => {
+    setTimeout(() => {
+      b.style.background = b.dataset.c;
+      b.style.width = b.dataset.w + '%';
+    }, 200 + i*80);
+  });
+}
+
+// ─── Month pills ───
+function selMonth(el){
+  el.parentElement.querySelectorAll('.mpill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+function selFchip(el){
+  el.parentElement.querySelectorAll('.fchip').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── Balance toggle ───
+let visible=true;
+function toggleBal(){
+  visible=!visible;
+  document.getElementById('balNum').style.display=visible?'block':'none';
+  document.getElementById('balHid').style.display=visible?'none':'block';
+  document.getElementById('eyeBtn').innerHTML=visible?'👁':'🙈';
+  document.querySelectorAll('.hideable').forEach(el => {
+    el.dataset.hidden = visible?'0':'1';
+  });
+}
+
+// ─── Fixed toggle (J) ───
+function tFi(el, ev){
+  ev && ev.stopPropagation();
+  const d=el.classList.contains('done');
+  const nm=el.parentElement.querySelector('.fi-nm');
+  if(d){el.classList.remove('done');el.innerHTML='';nm.classList.remove('done');}
+  else{el.classList.add('done');el.innerHTML='✓';nm.classList.add('done');}
+}
+function subTab(el, which){
+  el.parentElement.querySelectorAll('.tsub').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-pending').style.display = which==='pending'?'block':'none';
+  document.getElementById('tab-paid').style.display = which==='paid'?'block':'none';
+}
+
+// ─── Swipe to delete (I) ───
+function toggleSwipe(el, ev){
+  if (ev.target.classList.contains('swipe-del')) return;
+  document.querySelectorAll('.swipe.open').forEach(s => { if (s!==el) s.classList.remove('open'); });
+  el.classList.toggle('open');
+}
+function delSwipe(el, ev){
+  ev.stopPropagation();
+  const swipe = el.closest('.swipe');
+  swipe.style.transition = 'opacity .25s, max-height .3s, margin .3s, padding .3s';
+  swipe.style.overflow = 'hidden';
+  swipe.style.maxHeight = swipe.offsetHeight + 'px';
+  requestAnimationFrame(() => {
+    swipe.style.opacity = '0';
+    swipe.style.maxHeight = '0';
+  });
+  setTimeout(() => swipe.remove(), 300);
+}
+
+// ─── Insight dismiss ───
+function dismissIns(btn){
+  const ins = btn.closest('.insight');
+  ins.classList.add('dismiss');
+  setTimeout(() => ins.remove(), 280);
+}
+
+// ─── Modals ───
+function openModal(id){
+  document.getElementById('m-'+id).classList.add('show');
+}
+function closeModal(){
+  document.querySelectorAll('.modal-overlay.show').forEach(m => {
+    m.classList.remove('show');
+  });
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(); });
+});
+
+// ─── FAB pulse ───
+function pulseFab(){
+  // Visual only
+  event.currentTarget.animate([
+    {transform:'scale(.88)'},
+    {transform:'scale(1)'}
+  ], {duration:180, easing:'cubic-bezier(.4,0,.2,1)'});
+}
+
+// ─── Pull-to-refresh (P) ───
+document.querySelectorAll('[data-ptr]').forEach(scroll => {
+  let startY = 0, pulling = false;
+  scroll.addEventListener('touchstart', e => {
+    if (scroll.scrollTop === 0) { startY = e.touches[0].clientY; pulling = true; }
+  });
+  scroll.addEventListener('touchmove', e => {
+    if (!pulling) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 60) triggerPtr();
+  });
+  scroll.addEventListener('touchend', () => pulling = false);
+});
+// Simulate with mouse drag from top
+let mdStart = null;
+document.querySelectorAll('[data-ptr]').forEach(scroll => {
+  scroll.addEventListener('mousedown', e => {
+    if (scroll.scrollTop === 0) mdStart = e.clientY;
+  });
+  scroll.addEventListener('mousemove', e => {
+    if (mdStart && e.clientY - mdStart > 80) { triggerPtr(); mdStart = null; }
+  });
+  scroll.addEventListener('mouseup', () => mdStart = null);
+});
+function triggerPtr(){
+  const p = document.getElementById('ptr');
+  if (p.classList.contains('show')) return;
+  p.classList.add('show');
+  setTimeout(() => p.classList.remove('show'), 1400);
+}
+
+// ─── Settings theme swatches ───
+function selSwatch(el){
+  el.parentElement.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  const theme = el.dataset.theme || 'dark';
+  applyTheme(theme);
+  try{localStorage.setItem('ff-theme', theme);}catch(e){}
+}
+function applyTheme(theme){
+  let eff = theme;
+  if (theme === 'auto'){
+    eff = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  document.documentElement.setAttribute('data-theme', eff);
+}
+// init theme from storage
+(function(){
+  let t = 'dark';
+  try{t = localStorage.getItem('ff-theme') || 'dark';}catch(e){}
+  applyTheme(t);
+  // update swatches
+  setTimeout(() => {
+    document.querySelectorAll('.swatch').forEach(s => {
+      s.classList.toggle('active', s.dataset.theme === t);
+    });
+  }, 10);
+  if (window.matchMedia){
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      let cur = 'dark';
+      try{cur = localStorage.getItem('ff-theme') || 'dark';}catch(e){}
+      if (cur === 'auto') applyTheme('auto');
+    });
+  }
+})();
+
+// ─── Export selectors ───
+function selExpPeriod(el){
+  el.parentElement.querySelectorAll('.exp-period-opt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+}
+function selExpFmt(el){
+  el.parentElement.querySelectorAll('.exp-fmt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── Onboarding (N) ───
+const ONB = [
+  {
+    art: '<svg viewBox="0 0 24 24" fill="#AAFF00"><path d="M12 3L4 9v12h16V9l-8-6zm-1 16h-4v-5h4v5zm6 0h-4v-5h4v5zm0-7H7V9l5-4 5 4v3z"/></svg>',
+    ttl: 'Bem-vindo ao <span>FinanceFlow</span>',
+    desc: 'Seu controle financeiro pessoal, simples e visual. Sem jargões, só o que importa.'
+  },
+  {
+    art: '<svg viewBox="0 0 24 24" fill="#AAFF00"><path d="M19 3H5c-1.11 0-2 .89-2 2v14c0 1.11.89 2 2 2h14c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm-7 15H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V8h10v2z"/></svg>',
+    ttl: 'Registre <span>despesas e entradas</span>',
+    desc: 'Um toque pra adicionar. Agrupamento automático por dia e categoria, swipe pra apagar.'
+  },
+  {
+    art: '<svg viewBox="0 0 24 24" fill="#AAFF00"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>',
+    ttl: 'Acompanhe <span>fixas e metas</span>',
+    desc: 'Marque fixas como pagas, defina metas de reserva e veja seu progresso em anéis e timelines.'
+  },
+  {
+    art: '<svg viewBox="0 0 24 24" fill="#AAFF00"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>',
+    ttl: 'Seu score <span>cresce com você</span>',
+    desc: 'Insights automáticos, projeção de 90 dias e seus dados salvos na nuvem. Vamos começar?'
+  }
+];
+let onbIdx = 0;
+function startOnb(){
+  onbIdx = 0;
+  document.getElementById('onb').classList.add('active');
+  renderOnb();
+}
+function renderOnb(){
+  const o = ONB[onbIdx];
+  document.getElementById('onbArt').innerHTML = o.art;
+  document.getElementById('onbTtl').innerHTML = o.ttl;
+  document.getElementById('onbDesc').textContent = o.desc;
+  const dots = ONB.map((_,i) => `<div class="onb-dot${i===onbIdx?' active':''}"></div>`).join('');
+  document.getElementById('onbDots').innerHTML = dots;
+  document.getElementById('onbNext').textContent = onbIdx === ONB.length-1 ? 'Começar' : 'Próximo';
+}
+function nextOnb(){
+  if (onbIdx < ONB.length-1) { onbIdx++; renderOnb(); }
+  else endOnb();
+}
+function endOnb(){
+  document.getElementById('onb').classList.remove('active');
+}
+
+// ─── Income donut (K) ───
+(function() {
+  const slices = [
+    { lbl: 'Bonificação Caique', v: 6574, c: '#AAFF00' },
+    { lbl: 'Salário Bia',        v: 5427, c: '#00E5A0' },
+    { lbl: 'Adiantamento',       v: 2680, c: '#FFBB45' },
+    { lbl: 'Salário Caique',     v: 2034, c: '#C084FC' },
+    { lbl: 'Containner',         v:  175, c: '#4A4A62' },
+  ];
+  const total = slices.reduce((s,x) => s+x.v, 0);
+  const r = 48, ir = 28, cx = 60, cy = 60;
+  const mid = (r+ir)/2;
+  const circ = 2*Math.PI*mid;
+  let cum = 0;
+  const donut = document.getElementById('incomeDonut');
+  slices.forEach(s => {
+    const pct = s.v/total;
+    const off = -cum*circ;
+    cum += pct;
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', mid);
+    c.setAttribute('fill','none'); c.setAttribute('stroke', s.c);
+    c.setAttribute('stroke-width', r-ir);
+    c.setAttribute('stroke-dasharray', `${pct*circ-1.5} ${circ}`);
+    c.setAttribute('stroke-dashoffset', off);
+    c.setAttribute('transform', `rotate(-90 ${cx} ${cy})`);
+    donut.appendChild(c);
+  });
+  const lg = document.getElementById('incomeLegend');
+  slices.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'lg-item';
+    row.innerHTML = `<div class="lg-dot" style="background:${s.c}"></div>
+      <div class="lg-nm">${s.lbl}</div>
+      <div class="lg-val">R$ ${(s.v/1000).toFixed(1)}k</div>`;
+    lg.appendChild(row);
+  });
+})();
+
+// initial anim
+setTimeout(triggerAnims, 60);
+</script>
+
+</body>
+</html>
